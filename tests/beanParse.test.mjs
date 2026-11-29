@@ -51,9 +51,56 @@ assert.equal(parseBeanText("Dark chocolate, medium-dark", today).roast, 4);
 assert.equal(parseBeanText("무산소 내추럴", today).process, "other");
 assert.equal(parseBeanText("인도네시아 만델링", today).origin, "인도네시아");
 
+// 영어 라벨 → 한국어
+p = parseBeanText(`ONYX COFFEE LAB
+KENYA NYERI
+SL28 / SL34
+Washed
+Light Roast - Juicy, bright, medium body
+Notes: Black Currant, Hibiscus, Honey, Dark Chocolate
+Roast Date: 11/24/2026
+12 oz / 340g`, today);
+assert.equal(p.name, "케냐 니에리 SL28");
+assert.equal(p.process, "washed", "꿀(honey) 노트가 허니 가공으로 잡히면 안 됨");
+assert.equal(p.roast, 1, "medium body가 미디엄 배전으로 잡히면 안 됨");
+assert.equal(p.roastDate, "2026-11-24");
+assert.equal(p.remaining_g, 340);
+assert.equal(p.roaster, "ONYX COFFEE LAB");
+assert.equal(p.notes, "히비스커스, 블랙커런트, 꿀, 다크초콜릿");
+
+// 스페인어 라벨
+p = parseBeanText(`Café de Colombia - Huila
+Variedad: Pink Bourbon
+Proceso: Lavado
+Tueste medio-claro
+Notas: Durazno, Panela, Frutos rojos
+Fecha de tueste: 2026-11-19`, today);
+assert.equal(p.name, "콜롬비아 우일라 핑크 부르봉");
+assert.equal(p.process, "washed");
+assert.equal(p.roast, 2);
+assert.equal(p.roastDate, "2026-11-19");
+assert.match(p.notes, /복숭아/); assert.match(p.notes, /흑설탕/); assert.match(p.notes, /베리/);
+
+// 일본어 라벨 (AI 인식 결과나 일본어 OCR 텍스트)
+p = parseBeanText("エチオピア グジ ナチュラル 浅煎り ブルーベリー ジャスミン", today);
+assert.equal(p.name, "에티오피아 구지");
+assert.equal(p.process, "natural"); assert.equal(p.roast, 1);
+assert.equal(p.notes, "자스민, 블루베리");
+
+// 허니 가공은 명시적일 때만
+assert.equal(parseBeanText("Costa Rica Tarrazu Yellow Honey", today).process, "honey");
+assert.equal(parseBeanText("Process: Honey", today).process, "honey");
+assert.equal(parseBeanText("Notes: honey, lemon", today).process, undefined);
+
 // 여러 장 합치기: 앞장 값 유지, 노트 합집합
 const m = mergeParsed([{ name: "케냐 니에리", notes: "블랙커런트" }, { roast: 2, notes: "자몽, 꿀" }, { name: "다른 이름", roastDate: "2026-11-25" }]);
 assert.equal(m.name, "케냐 니에리"); assert.equal(m.roast, 2); assert.equal(m.roastDate, "2026-11-25");
 assert.equal(m.notes, "블랙커런트, 자몽, 꿀");
 
 console.log("all beanParse tests passed");
+import { translateNotes, translateOrigin } from "../app/beanParse.js";
+assert.equal(translateNotes("Jasmine, peach, Kochere sweetness, honey"), "자스민, 복숭아, Kochere sweetness, 꿀");
+assert.equal(translateNotes("레몬, lemon, 꿀"), "레몬, 꿀");
+assert.equal(translateOrigin("Ethiopia"), "에티오피아");
+assert.equal(translateOrigin("Narnia"), "Narnia");
+console.log("translate tests passed");

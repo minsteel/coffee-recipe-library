@@ -2,6 +2,7 @@ import {
   TASTE_LABEL, STRENGTH_LABEL, ROAST_LABEL, effectiveCondition, eligibleBeans, scoreBean,
   pickRecipes, buildRecipe, getAdjust, adjKey, recordRating, recipeLeaderboard, daysSince,
 } from "./engine.js";
+import { translateNotes, translateOrigin } from "./beanParse.js";
 
 const STORE = "coffee.v1";
 const LIB_CACHE = "coffee.library";
@@ -405,7 +406,7 @@ function editBean(id) {
     bean.roastDate = v("roastDate");
     if (!bean.name || !bean.roastDate) { alert("이름과 로스팅일을 입력해주세요"); return; }
     bean.remaining_g = v("remaining_g") === "" ? "" : Number(v("remaining_g"));
-    bean.roaster = v("roaster"); bean.origin = v("origin"); bean.notes = v("notes");
+    bean.roaster = v("roaster"); bean.origin = translateOrigin(v("origin")); bean.notes = translateNotes(v("notes"));
     for (const k of ["acidity", "sweetness", "body"]) { const n = Number(v(k)); bean[k] = n === 0 ? null : n; }
     if (isNew) state.beans.push(bean);
     else state.beans = state.beans.map(b => b.id === bean.id ? bean : b);
@@ -473,6 +474,7 @@ function bindPhotoScan(bean) {
 
 // 인식 결과를 폼에 반영하고, 채운 항목 목록을 돌려줌
 function applyBeanFields(bean, f) {
+  f = { ...f, notes: translateNotes(f.notes), origin: translateOrigin(f.origin) };
   const found = [];
   const setInput = (id, v) => {
     const el = document.getElementById(id);

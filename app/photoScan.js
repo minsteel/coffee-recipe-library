@@ -95,7 +95,11 @@ const AI_PROMPT = today => `이 사진들은 같은 원두 봉투(앞·뒤·라�
  "sweetness": "단맛 1~5 또는 null",
  "body": "바디 1~5 또는 null"
 }
-사진에서 찾을 수 없는 항목은 null.`;
+사진에서 찾을 수 없는 항목은 null.
+언어 규칙: 라벨이 영어·스페인어·일본어 등 어떤 언어든 값은 모두 한국어로 번역해서 쓰세요.
+- 국가·지역·농장·품종은 한국에서 통용되는 한글 표기 (예: Yirgacheffe → 예가체프, Pink Bourbon → 핑크 부르봉)
+- 컵노트는 한국어 일반 표현 (예: Black Currant → 블랙커런트, Stone fruit → 핵과일)
+- 로스터 이름만 원래 표기를 유지`;
 
 export async function aiScan(files, apiKey, onProgress = () => {}) {
   onProgress("AI가 사진을 읽는 중…");
