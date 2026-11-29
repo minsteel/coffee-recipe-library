@@ -86,8 +86,15 @@ function renderToday() {
     document.getElementById("goBeans").onclick = () => { setTab("beans"); editBean(); };
     return;
   }
+  if (c.beanId && !state.beans.some(b => b.id === c.beanId)) c.beanId = "";
   view.innerHTML = `${backupBanner()}
   <div class="card">
+    <h3>원두</h3>
+    <select id="beanPick">
+      <option value="">✨ 컨디션에 맞게 추천받기</option>
+      ${state.beans.map(b => `<option value="${b.id}" ${b.id === c.beanId ? "selected" : ""}>${esc(b.name)} · ${ROAST_LABEL[b.roast]}${b.remaining_g !== "" && b.remaining_g != null ? ` · ${b.remaining_g}g` : ""}</option>`).join("")}
+    </select>
+    <div class="muted" id="beanPickInfo" style="margin-top:6px">${c.beanId ? "고른 원두로 오늘 컨디션에 맞는 레시피를 추천해요." : "등록한 원두 중에서 골라줘요."}</div>
     <h3>핫 / 아이스</h3>${seg("mode", [["hot", "🔥 핫"], ["iced", "🧊 아이스"]], c.mode)}
     <h3>오늘 맛 방향</h3>
     <input type="range" min="-2" max="2" step="1" id="taste" value="${c.taste}">
@@ -103,13 +110,19 @@ function renderToday() {
   bindSeg(view, (k, v) => { state.lastCond[k] = v; save(); });
   const t = document.getElementById("taste");
   t.oninput = () => { state.lastCond.taste = Number(t.value); document.getElementById("tasteLbl").textContent = TASTE_LABEL[t.value]; save(); };
+  const pick = document.getElementById("beanPick");
+  pick.onchange = () => {
+    state.lastCond.beanId = pick.value; save();
+    document.getElementById("beanPickInfo").textContent = pick.value ? "고른 원두로 오늘 컨디션에 맞는 레시피를 추천해요." : "등록한 원두 중에서 골라줘요.";
+  };
   document.getElementById("recommend").onclick = recommend;
   bindBackupBanner();
 }
 
 function recommend() {
   const cond = effectiveCondition({ ...state.lastCond, taste: Number(state.lastCond.taste) });
-  const beans = eligibleBeans(state.beans, cond);
+  const chosen = state.beans.find(b => b.id === cond.beanId);
+  const beans = chosen ? [chosen] : eligibleBeans(state.beans, cond);
   const options = [];
   for (const bean of beans) {
     const { score, reasons } = scoreBean(bean, cond, state);
@@ -118,7 +131,9 @@ function recommend() {
   }
   options.sort((a, b) => b.score - a.score);
   if (!options.length) {
-    view.innerHTML = `<div class="card warn notice">조건에 맞는 원두·레시피가 없어요. 원두 남은 양이나 드리퍼를 확인해주세요.</div>
+    view.innerHTML = `<div class="card warn notice">${chosen
+      ? `'${esc(chosen.name)}'(${ROAST_LABEL[chosen.roast]})에 맞는 레시피가 이 드리퍼·${cond.mode === "iced" ? "아이스" : "핫"} 조합에는 없어요. 드리퍼나 핫/아이스를 바꿔보세요.`
+      : "조건에 맞는 원두·레시피가 없어요. 원두 남은 양이나 드리퍼를 확인해주세요."}</div>
       <button class="btn ghost" id="back">돌아가기</button>`;
     document.getElementById("back").onclick = renderToday;
     return;
@@ -135,6 +150,11 @@ function recommend() {
   if (altBean) cards.push({ label: "다른 원두", bean: altBean.bean, pick: altBean.picks.main, reasons: altBean.reasons });
   session = { cond, cards: cards.map(x => ({ ...x, built: make(x.bean, x.pick) })) };
   const notes = [];
+  if (chosen) {
+    notes.push(`직접 고른 원두(${chosen.name})로 오늘 컨디션에 맞는 레시피를 골랐어요.`);
+    const dose = cond.mode === "iced" ? 18 : 15;
+    if (chosen.remaining_g !== "" && chosen.remaining_g != null && Number(chosen.remaining_g) < dose) notes.push(`남은 양이 ${chosen.remaining_g}g이라 1잔(${dose}g)에 부족할 수 있어요.`);
+  }
   if (cond.stomach === "sensitive") notes.push("속이 예민하다고 해서 단맛 쪽으로 1칸, 온도 2°C 낮췄어요.");
   if (cond.taste !== Number(state.lastCond.taste) && cond.stomach !== "sensitive") notes.push("맛 방향을 보정했어요.");
   view.innerHTML = `${notes.map(n => `<div class="notice">${esc(n)}</div>`).join("")}
@@ -307,6 +327,7 @@ function saveBrew(actualTime) {
     cond: session.cond, built: x.built, actualTime_s: actualTime || null, rating: null,
   };
   state.history.unshift(brew);
+  state.lastCond.beanId = ""; // 직접 고른 원두는 한 번 쓰고 다시 '추천받기'로
   save();
   renderRate(brew.id);
 }
@@ -364,10 +385,11 @@ function renderBeans() {
       const age = daysSince(b.roastDate);
       return `<div class="card list-item" data-id="${b.id}">
         <div><b>${esc(b.name)}</b> ${b.type === "blend" ? '<span class="pill">블렌드</span>' : ""}<div class="muted">${ROAST_LABEL[b.roast]}${age !== null ? ` · ${age}일차` : ""}${b.remaining_g !== "" && b.remaining_g != null ? ` · 남은 양 ${b.remaining_g}g` : ""}</div></div>
-        <button class="btn small ghost" data-edit="${b.id}">수정</button></div>`;
+        <div class="row"><button class="btn small" data-use="${b.id}">☕ 내리기</button><button class="btn small ghost" data-edit="${b.id}">수정</button></div></div>`;
     }).join("") || '<p class="muted">등록된 원두가 없어요.</p>'}`;
   document.getElementById("addBean").onclick = () => editBean();
   view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editBean(b.dataset.edit));
+  view.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { state.lastCond.beanId = b.dataset.use; save(); setTab("today"); });
 }
 
 function editBean(id) {
