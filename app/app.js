@@ -45,7 +45,10 @@ async function loadLibrary(force = false) {
     library = cached ? JSON.parse(cached) : { recipes: [], equipment: { drippers: {} } };
   }
 }
-const dripperName = id => library?.equipment?.drippers?.[id]?.name || id;
+const dripperName = id => state.equipment?.drippers.find(d => d.id === id)?.name || library?.equipment?.drippers?.[id]?.name || id;
+const getDripper = id => state.equipment.drippers.find(d => d.id === id) || state.equipment.drippers[0];
+const getGrinder = id => state.equipment.grinders.find(g => g.id === id)
+  || state.equipment.grinders.find(g => g.id === state.equipment.activeGrinder) || state.equipment.grinders[0];
 
 // ---------- 공통 UI ----------
 function seg(name, options, value) {
@@ -73,7 +76,9 @@ document.getElementById("tabs").addEventListener("click", e => {
 function renderToday() {
   title.textContent = "오늘의 드립";
   const c = state.lastCond;
-  const drippers = Object.entries(library.equipment.drippers || {}).map(([id, d]) => [id, d.name]);
+  const drippers = state.equipment.drippers.map(d => [d.id, d.name]);
+  const grinders = state.equipment.grinders.map(g => [g.id, g.name]);
+  if (!c.grinder || !state.equipment.grinders.some(g => g.id === c.grinder)) c.grinder = state.equipment.activeGrinder;
   if (!state.beans.length) {
     view.innerHTML = `<div class="card"><h2>원두를 먼저 등록해주세요</h2>
       <p class="muted">이름·배전도·로스팅일만 넣으면 돼요.</p>
@@ -92,6 +97,7 @@ function renderToday() {
     <h3>속 상태</h3>${seg("stomach", [["ok", "편안"], ["sensitive", "예민"]], c.stomach)}
     <h3>시간 여유</h3>${seg("time", [["short", "5분"], ["long", "여유"]], c.time)}
     <h3>드리퍼</h3>${seg("dripper", drippers, c.dripper)}
+    ${grinders.length > 1 ? `<h3>그라인더</h3>${seg("grinder", grinders, c.grinder)}` : ""}
     <button class="btn" id="recommend">추천 받기</button>
   </div>`;
   bindSeg(view, (k, v) => { state.lastCond[k] = v; save(); });
@@ -107,7 +113,7 @@ function recommend() {
   const options = [];
   for (const bean of beans) {
     const { score, reasons } = scoreBean(bean, cond, state);
-    const picks = pickRecipes(library, bean, cond.dripper, cond, state);
+    const picks = pickRecipes(library, bean, getDripper(cond.dripper), cond, state);
     if (picks.main) options.push({ bean, score: score + picks.main.score, reasons, picks });
   }
   options.sort((a, b) => b.score - a.score);
@@ -119,8 +125,9 @@ function recommend() {
   }
   const best = options[0];
   const altBean = options[1];
-  const make = (bean, pick) => buildRecipe(pick.recipe, bean, cond.dripper, cond, state.settings,
-    getAdjust(state, adjKey(bean.id, pick.recipe.id, cond.dripper)));
+  const dripper = getDripper(cond.dripper), grinder = getGrinder(cond.grinder);
+  const make = (bean, pick) => buildRecipe(pick.recipe, bean, dripper, cond, grinder,
+    getAdjust(state, adjKey(bean.id, pick.recipe.id, dripper.id)));
   const cards = [
     { label: "추천", bean: best.bean, pick: best.picks.main, reasons: best.reasons },
   ];
@@ -158,9 +165,9 @@ function statsGrid(b) {
     <div><b>${b.dose_g}g</b><small>원두</small></div>
     <div><b>${b.water_g}g</b><small>물${b.ice_g ? ` +얼음 ${b.ice_g}` : ""}</small></div>
     <div><b>${b.temp_c}°</b><small>온도</small></div>
-    <div><b>${b.grind_clicks}</b><small>클릭 (${b.grind_um}µm)</small></div>
+    <div><b>${b.grind_clicks}</b><small>${esc(b.grind_unit || "클릭")} (${b.grind_um}µm)</small></div>
   </div>
-  <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}</div>`;
+  <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}${b.grinderName ? ` · ${esc(b.grinderName)}` : ""}</div>`;
 }
 
 // ---------- 알림음 ----------
@@ -516,7 +523,7 @@ function renderHistory() {
       <p class="muted">평가가 적은 레시피는 3.5점 쪽으로 보정해 순위를 매겨요.</p></div>` : ""}
     ${state.history.map(h => `<div class="card">
       <div class="row between"><b>${esc(h.beanName)}</b><span class="muted">${new Date(h.date).toLocaleDateString("ko-KR")}</span></div>
-      <div class="muted">${esc(h.built.name)} · ${h.built.mode === "iced" ? "아이스" : "핫"} · ${h.built.temp_c}° · ${h.built.grind_clicks}클릭${h.actualTime_s ? ` · ${mmss(h.actualTime_s)}` : ""}</div>
+      <div class="muted">${esc(h.built.name)} · ${h.built.mode === "iced" ? "아이스" : "핫"} · ${h.built.temp_c}° · ${h.built.grind_clicks}${esc(h.built.grind_unit || "클릭")}${h.actualTime_s ? ` · ${mmss(h.actualTime_s)}` : ""}</div>
       ${h.rating ? `<div>${"★".repeat(h.rating.stars)}<span class="muted">${"★".repeat(5 - h.rating.stars)}</span> ${esc(h.rating.memo)}</div>
         ${h.learned ? `<div class="muted">→ ${esc(h.learned)}</div>` : ""}`
         : `<button class="btn small" data-rate="${h.id}">평가하기</button>`}
@@ -529,10 +536,17 @@ function renderSettings() {
   title.textContent = "설정";
   const s = state.settings;
   const counts = library.recipes.reduce((a, r) => (a[r.status] = (a[r.status] || 0) + 1, a), {});
-  view.innerHTML = `<div class="card"><h2>그라인더 · 더 매버릭 2.0</h2>
-      <div class="field"><label>1클릭당 µm (기본 4.545 = 220클릭/1000µm)</label>
-      <input type="number" step="0.001" inputmode="decimal" id="um" value="${s.umPerClick}"></div>
-      <button class="btn small" id="saveUm">저장</button></div>
+  const eq = state.equipment;
+  view.innerHTML = `<div class="card"><h2>드리퍼</h2>
+      ${eq.drippers.map(d => `<div class="list-item" style="margin:8px 0"><div><b>${esc(d.name)}</b>
+        <div class="muted">${SHAPE_LABEL[d.base] || d.base}${d.grindOffsetUm ? ` · 분쇄 ${d.grindOffsetUm > 0 ? "+" : ""}${d.grindOffsetUm}µm` : ""}</div></div>
+        <button class="btn small ghost" data-edit-d="${d.id}">수정</button></div>`).join("")}
+      <button class="btn ghost" id="addDripper">+ 드리퍼 추가</button></div>
+    <div class="card"><h2>그라인더</h2>
+      ${eq.grinders.map(g => `<div class="list-item" style="margin:8px 0"><div><b>${esc(g.name)}</b> ${g.id === eq.activeGrinder ? '<span class="pill new">기본</span>' : ""}
+        <div class="muted">1${esc(g.unit)} = ${+g.umPerStep.toFixed(3)}µm</div></div>
+        <button class="btn small ghost" data-edit-g="${g.id}">수정</button></div>`).join("")}
+      <button class="btn ghost" id="addGrinder">+ 그라인더 추가</button></div>
     <div class="card"><h2>레시피 라이브러리</h2>
       <div class="muted">${library.recipes.length}개 · 기본 ${counts.seed || 0} · 검증 ${counts.active || 0} · 후보 ${counts.candidate || 0}${library.generatedAt ? `<br>갱신 ${new Date(library.generatedAt).toLocaleString("ko-KR")}` : ""}</div>
       <button class="btn" id="refresh">지금 새로 받기</button></div>
@@ -549,11 +563,10 @@ function renderSettings() {
       <button class="btn ghost" id="export">내보내기 (JSON)</button>
       <label class="btn ghost" style="text-align:center">가져오기<input type="file" id="import" accept="application/json" hidden></label>
     </div>`;
-  document.getElementById("saveUm").onclick = () => {
-    const n = Number(document.getElementById("um").value);
-    if (!(n > 0)) return alert("숫자를 입력해주세요");
-    s.umPerClick = n; save(); alert("저장했어요");
-  };
+  view.querySelectorAll("[data-edit-d]").forEach(b => b.onclick = () => editDripper(b.dataset.editD));
+  view.querySelectorAll("[data-edit-g]").forEach(b => b.onclick = () => editGrinder(b.dataset.editG));
+  document.getElementById("addDripper").onclick = () => editDripper();
+  document.getElementById("addGrinder").onclick = () => editGrinder();
   document.getElementById("saveKey").onclick = () => {
     const k = document.getElementById("aiKey").value.trim();
     if (!k.startsWith("sk-ant-")) return alert("sk-ant- 로 시작하는 키를 넣어주세요");
@@ -572,8 +585,151 @@ function renderSettings() {
       const keepKey = state.settings.aiKey;
       state = { ...defaultState(), ...data };
       if (keepKey) state.settings.aiKey = keepKey;
+      ensureEquipment();
       save(); alert("가져왔어요"); renderSettings();
     } catch (err) { alert("가져오기 실패: " + err.message); }
+  };
+}
+
+// ---------- 장비 (드리퍼·그라인더) ----------
+// 레시피는 기준 드리퍼 2종(A27=원뿔형, Kalita101=평바닥·사다리꼴) 기준. 새 드리퍼는 형태로 매핑하고 개별 분쇄 보정을 둔다.
+const SHAPE_LABEL = { A27: "원뿔형", Kalita101: "평바닥·사다리꼴" };
+const DRIPPER_PRESETS = [
+  { name: "하리오 V60", base: "A27", grindOffsetUm: 0 },
+  { name: "칼리타 웨이브", base: "Kalita101", grindOffsetUm: 0 },
+  { name: "오리가미", base: "A27", grindOffsetUm: 0 },
+  { name: "케멕스", base: "A27", grindOffsetUm: 50 },
+  { name: "칼리타 102", base: "Kalita101", grindOffsetUm: 0 },
+  { name: "멜리타", base: "Kalita101", grindOffsetUm: 0 },
+  { name: "고노", base: "A27", grindOffsetUm: 0 },
+  { name: "하리오 스위치", base: "A27", grindOffsetUm: 0 },
+  { name: "클레버", base: "Kalita101", grindOffsetUm: 0 },
+];
+// 제조사 공개값 기준 (실제와 다르면 보정값을 고치면 됨)
+const GRINDER_PRESETS = [
+  { name: "홀츠클로츠 더 매버릭 2.0", unit: "클릭", steps: 220, um: 1000 },
+  { name: "코만단테 C40", unit: "클릭", steps: 1, um: 30 },
+  { name: "1Zpresso K-Ultra", unit: "눈금", steps: 1, um: 20 },
+];
+
+function ensureEquipment() {
+  if (state.equipment?.drippers?.length && state.equipment?.grinders?.length) return;
+  const libD = library?.equipment?.drippers || {};
+  const drippers = Object.entries(libD).map(([id, d]) => ({ id, name: d.name, base: id, grindOffsetUm: 0 }));
+  if (!drippers.length) drippers.push({ id: "A27", name: "홀츠클로츠 A27", base: "A27", grindOffsetUm: 0 });
+  state.equipment = {
+    drippers,
+    grinders: [{ id: "Maverick2", name: "홀츠클로츠 더 매버릭 2.0", unit: "클릭", umPerStep: state.settings.umPerClick || 1000 / 220, calib: { steps: 220, um: 1000 } }],
+    activeGrinder: "Maverick2",
+  };
+  save();
+}
+
+function editDripper(id) {
+  const eq = state.equipment;
+  const d = eq.drippers.find(x => x.id === id) || { id: "d-" + uid(), name: "", base: "A27", grindOffsetUm: 0 };
+  const isNew = !eq.drippers.some(x => x.id === d.id);
+  const g = getGrinder();
+  title.textContent = isNew ? "드리퍼 추가" : "드리퍼 수정";
+  view.innerHTML = `<div class="card">
+    ${isNew ? `<div class="field"><label>목록에서 고르기</label><select id="preset"><option value="">직접 입력</option>
+      ${DRIPPER_PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("")}</select></div>` : ""}
+    <div class="field"><label>이름 *</label><input id="dName" value="${esc(d.name)}" placeholder="예: 하리오 V60 02"></div>
+    <h3>형태</h3>${seg("base", Object.entries(SHAPE_LABEL), d.base)}
+    <p class="muted">원뿔형은 A27, 평바닥·사다리꼴은 칼리타 101 레시피를 기준으로 추천해요.</p>
+    <div class="field"><label>분쇄 보정 <span id="offLbl"></span></label>
+      <input type="range" min="-100" max="100" step="25" id="dOff" value="${d.grindOffsetUm}"></div>
+    <p class="muted">물이 빨리 빠지는 드리퍼는 가늘게(−), 느린 드리퍼는 굵게(+). 모르면 0으로 두세요. 평가가 쌓이면 원두별로 자동 보정돼요.</p>
+    <button class="btn" id="saveD">저장</button>
+    ${!isNew && eq.drippers.length > 1 ? '<button class="btn danger" id="delD">삭제</button>' : ""}
+    <button class="btn ghost" id="cancelD">취소</button></div>`;
+  const off = document.getElementById("dOff");
+  const paintOff = () => {
+    const v = Number(off.value);
+    document.getElementById("offLbl").textContent = v === 0 ? "0 (기준과 같음)" : `${v > 0 ? "+" : ""}${v}µm (${g.name} 약 ${v > 0 ? "+" : ""}${Math.round(v / g.umPerStep)}${g.unit})`;
+  };
+  off.oninput = paintOff; paintOff();
+  bindSeg(view, (k, v) => { d[k] = v; });
+  const preset = document.getElementById("preset");
+  if (preset) preset.onchange = () => {
+    const p = DRIPPER_PRESETS[preset.value]; if (!p) return;
+    document.getElementById("dName").value = p.name;
+    d.base = p.base;
+    view.querySelectorAll('[data-seg="base"] button').forEach(b => b.classList.toggle("on", b.dataset.v === p.base));
+    off.value = p.grindOffsetUm; paintOff();
+  };
+  document.getElementById("cancelD").onclick = renderSettings;
+  document.getElementById("saveD").onclick = () => {
+    d.name = document.getElementById("dName").value.trim();
+    if (!d.name) return alert("이름을 입력해주세요");
+    d.grindOffsetUm = Number(off.value);
+    if (isNew) eq.drippers.push(d); else eq.drippers = eq.drippers.map(x => x.id === d.id ? d : x);
+    save(); renderSettings();
+  };
+  const del = document.getElementById("delD");
+  if (del) del.onclick = () => {
+    if (!confirm(`'${d.name}'을(를) 삭제할까요? 이 드리퍼의 기록은 남아요.`)) return;
+    eq.drippers = eq.drippers.filter(x => x.id !== d.id);
+    if (state.lastCond.dripper === d.id) state.lastCond.dripper = eq.drippers[0].id;
+    save(); renderSettings();
+  };
+}
+
+function editGrinder(id) {
+  const eq = state.equipment;
+  const g = eq.grinders.find(x => x.id === id) || { id: "g-" + uid(), name: "", unit: "클릭", umPerStep: 30 };
+  const isNew = !eq.grinders.some(x => x.id === g.id);
+  const cal = g.calib || { steps: 1, um: +g.umPerStep.toFixed(3) };
+  title.textContent = isNew ? "그라인더 추가" : "그라인더 수정";
+  view.innerHTML = `<div class="card">
+    ${isNew ? `<div class="field"><label>목록에서 고르기</label><select id="preset"><option value="">직접 입력</option>
+      ${GRINDER_PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("")}</select></div>` : ""}
+    <div class="field"><label>이름 *</label><input id="gName" value="${esc(g.name)}" placeholder="예: 코만단테 C40"></div>
+    <h3>단위</h3>${seg("unit", [["클릭", "클릭"], ["눈금", "눈금"], ["단계", "단계"]], g.unit)}
+    <h3>분쇄 크기 보정</h3>
+    <div class="row"><input type="number" inputmode="decimal" id="calSteps" value="${cal.steps}" style="flex:1">
+      <span id="unitLbl">${esc(g.unit)} =</span>
+      <input type="number" inputmode="decimal" id="calUm" value="${cal.um}" style="flex:1"><span>µm</span></div>
+    <p class="muted" id="calInfo"></p>
+    <p class="muted">0(버가 맞닿은 지점)부터 몇 ${esc(g.unit)}에서 몇 µm인지 넣어주세요. 예: 매버릭은 220클릭 = 1000µm. 제조사 표 기준 값이 있으면 그걸 쓰면 돼요.</p>
+    <label class="row" style="margin:10px 0"><input type="checkbox" id="gDefault" style="width:auto" ${eq.activeGrinder === g.id || isNew && eq.grinders.length === 0 ? "checked" : ""}> 기본 그라인더로 쓰기</label>
+    <button class="btn" id="saveG">저장</button>
+    ${!isNew && eq.grinders.length > 1 ? '<button class="btn danger" id="delG">삭제</button>' : ""}
+    <button class="btn ghost" id="cancelG">취소</button></div>`;
+  const steps = document.getElementById("calSteps"), um = document.getElementById("calUm");
+  const info = () => {
+    const per = Number(um.value) / Number(steps.value);
+    document.getElementById("calInfo").textContent = per > 0
+      ? `1${g.unit} ≈ ${per.toFixed(2)}µm · 핸드드립 750µm ≈ ${Math.round(750 / per)}${g.unit}` : "숫자를 확인해주세요";
+  };
+  steps.oninput = um.oninput = info; info();
+  bindSeg(view, (k, v) => { g[k] = v; document.getElementById("unitLbl").textContent = v + " ="; info(); });
+  const preset = document.getElementById("preset");
+  if (preset) preset.onchange = () => {
+    const p = GRINDER_PRESETS[preset.value]; if (!p) return;
+    document.getElementById("gName").value = p.name;
+    g.unit = p.unit; steps.value = p.steps; um.value = p.um;
+    view.querySelectorAll('[data-seg="unit"] button').forEach(b => b.classList.toggle("on", b.dataset.v === p.unit));
+    document.getElementById("unitLbl").textContent = p.unit + " ="; info();
+  };
+  document.getElementById("cancelG").onclick = renderSettings;
+  document.getElementById("saveG").onclick = () => {
+    g.name = document.getElementById("gName").value.trim();
+    const per = Number(um.value) / Number(steps.value);
+    if (!g.name) return alert("이름을 입력해주세요");
+    if (!(per > 0.5 && per < 500)) return alert("보정 값을 확인해주세요 (1단위당 0.5~500µm)");
+    g.umPerStep = per; g.calib = { steps: Number(steps.value), um: Number(um.value) };
+    if (isNew) eq.grinders.push(g); else eq.grinders = eq.grinders.map(x => x.id === g.id ? g : x);
+    if (document.getElementById("gDefault").checked) { eq.activeGrinder = g.id; state.lastCond.grinder = g.id; }
+    save(); renderSettings();
+  };
+  const del = document.getElementById("delG");
+  if (del) del.onclick = () => {
+    if (!confirm(`'${g.name}'을(를) 삭제할까요?`)) return;
+    eq.grinders = eq.grinders.filter(x => x.id !== g.id);
+    if (eq.activeGrinder === g.id) eq.activeGrinder = eq.grinders[0].id;
+    if (state.lastCond.grinder === g.id) state.lastCond.grinder = eq.activeGrinder;
+    save(); renderSettings();
   };
 }
 
@@ -633,5 +789,6 @@ function bindBackupBanner() {
 // ---------- 시작 ----------
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 await loadLibrary();
-if (!library.equipment.drippers[state.lastCond.dripper]) state.lastCond.dripper = Object.keys(library.equipment.drippers)[0];
+ensureEquipment();
+if (!state.equipment.drippers.some(d => d.id === state.lastCond.dripper)) state.lastCond.dripper = state.equipment.drippers[0].id;
 renderToday();

@@ -65,7 +65,7 @@ assert.equal(out.adjust.tasteShift, 1);
 assert.equal(buildRecipe(R("F1-46-method"), bean, "A27", base, settings, out.adjust).pours[0].amount_g, 38);
 // 추출 느림이 최우선 → 분쇄 굵게
 out = learnFromRating(noAdj, { stars: 2, acidity: "high", bitter: "strong", actualTime_s: 400 }, built, R("F1-46-method"));
-assert.equal(out.adjust.grindDelta, 5); assert.equal(out.adjust.tasteShift, 0);
+assert.equal(out.adjust.grindDeltaUm, 25); assert.equal(out.adjust.tasteShift, 0);
 // 3연속 4점 이상이면 고정
 let adj = noAdj;
 for (let i = 0; i < 3; i++) adj = learnFromRating(adj, { stars: 5, acidity: "high", actualTime_s: 210 }, built, R("F1-46-method")).adjust;
@@ -77,6 +77,15 @@ const rec = recordRating(st, brew, { stars: 4, acidity: "low", actualTime_s: 210
 assert.deepEqual(Object.values(rec.state.recipeStats)[0], { n: 1, sum: 4 });
 assert.equal(rec.state.adjust["b1|F1-46-method|A27"].tasteShift, -1);
 assert.ok(rec.state.history[0].rating);
+// 사용자 장비: 새 드리퍼를 기준 드리퍼에 매핑 + 개별 보정, 다른 그라인더 단위
+const v60 = { id: "d-v60", name: "하리오 V60", base: "A27", grindOffsetUm: -25 };
+const comandante = { name: "코만단테 C40", unit: "클릭", umPerStep: 30 };
+const bv = buildRecipe(R("F2-balanced-4pour"), bean, v60, base, comandante, noAdj);
+assert.equal(bv.grind_um, 675); assert.equal(bv.grind_clicks, 23); assert.equal(bv.dripperId, "d-v60");
+assert.equal(recipeFits(R("F4-kalita-3hole"), { id: "d-wave", base: "Kalita101" }, 3, "hot"), true);
+assert.equal(pickRecipes(lib, bean, v60, { ...base, taste: -2 }, state0, noExplore).main.recipe.id, "F1-46-method");
+// 예전 클릭 단위 보정값 → µm 변환
+assert.equal(getAdjust({ adjust: { k: { grindDelta: 5 } } }, "k").grindDeltaUm, 23);
 assert.equal(st.history[0].rating, undefined, "원본 state 불변");
 
 console.log("all engine tests passed");

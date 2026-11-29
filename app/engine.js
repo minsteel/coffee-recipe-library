@@ -84,8 +84,16 @@ export function eligibleBeans(beans, cond) {
 }
 
 // ---------- 레시피 선택 ----------
-export function recipeFits(recipe, dripperId, roast, mode) {
-  const d = recipe.drippers[dripperId];
+// 레시피 기준 분쇄 단위: 매버릭 2.0 1클릭 (레시피 파일의 grindClicksDelta가 이 단위)
+export const REF_UM_PER_CLICK = 4.545;
+
+// 드리퍼: 문자열 id(레시피 기준 드리퍼) 또는 사용자 장비 {id, name, base, grindOffsetUm}
+export function resolveDripper(d) {
+  return typeof d === "string" ? { id: d, base: d, grindOffsetUm: 0 } : { grindOffsetUm: 0, ...d };
+}
+
+export function recipeFits(recipe, dripper, roast, mode) {
+  const d = recipe.drippers[resolveDripper(dripper).base];
   if (!d || d.fit === "no") return false;
   if (recipe.mode !== mode) return false;
   if (recipe.status === "retired") return false;
@@ -106,10 +114,10 @@ export function bayesScore(stats) {
   return (PRIOR_MEAN * PRIOR_WEIGHT + stats.sum) / (PRIOR_WEIGHT + stats.n);
 }
 
-function rulePrior(recipe, dripperId, cond) {
+function rulePrior(recipe, dripper, cond) {
   const fam = recipe.family;
   let s = 0;
-  const fit = recipe.drippers[dripperId]?.fit;
+  const fit = recipe.drippers[resolveDripper(dripper).base]?.fit;
   if (fit === "best") s += 0.3;
   if (fam === "4:6" && cond.taste !== 0 && cond.time !== "short") s += 0.6;
   if (fam === "clean" && cond.taste < 0) s += 0.4 + (cond.time === "short" ? 0.3 : 0);
@@ -122,12 +130,13 @@ function rulePrior(recipe, dripperId, cond) {
 }
 
 // rng 주입 가능 (테스트용)
-export function pickRecipes(library, bean, dripperId, cond, state, rng = Math.random) {
-  const list = library.recipes.filter(r => recipeFits(r, dripperId, bean.roast, cond.mode));
+export function pickRecipes(library, bean, dripper, cond, state, rng = Math.random) {
+  const dripperId = resolveDripper(dripper).id;
+  const list = library.recipes.filter(r => recipeFits(r, dripper, bean.roast, cond.mode));
   if (!list.length) return { main: null, alt: null, explore: false };
   const scored = list.map(r => {
     const stats = contextStats(state, contextKey(r.id, dripperId, bean.roast, cond.taste));
-    return { recipe: r, stats, score: bayesScore(stats) + rulePrior(r, dripperId, cond) };
+    return { recipe: r, stats, score: bayesScore(stats) + rulePrior(r, dripper, cond) };
   }).sort((a, b) => b.score - a.score);
   const main = scored[0];
   let alt = scored[1] || null;
@@ -147,7 +156,12 @@ export function adjKey(beanId, recipeId, dripperId) {
 }
 
 export function getAdjust(state, key) {
-  return state.adjust?.[key] || { tasteShift: 0, strengthShift: 0, tempDelta: 0, grindDelta: 0, bloomExtra: 0, goodStreak: 0, locked: false };
+  const a = state.adjust?.[key];
+  const base = { tasteShift: 0, strengthShift: 0, tempDelta: 0, grindDeltaUm: 0, bloomExtra: 0, goodStreak: 0, locked: false };
+  if (!a) return base;
+  // 예전 버전(클릭 단위 grindDelta) → µm로 변환
+  const { grindDelta, ...rest } = a;
+  return { ...base, ...rest, grindDeltaUm: rest.grindDeltaUm ?? Math.round((grindDelta || 0) * REF_UM_PER_CLICK) };
 }
 
 function splitEven(total, count) {
@@ -157,8 +171,11 @@ function splitEven(total, count) {
   return arr;
 }
 
-export function buildRecipe(recipe, bean, dripperId, cond, settings, adjust) {
-  const d = recipe.drippers[dripperId];
+// grinder: {name, unit, umPerStep}. 예전 호출 호환을 위해 {umPerClick}도 받음
+export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
+  const dr = resolveDripper(dripper);
+  const dripperId = dr.id;
+  const d = recipe.drippers[dr.base];
   const roastKey = String(bean.roast);
   const lev = recipe.levers || {};
   const taste = clamp(cond.taste + (adjust.tasteShift || 0), -2, 2);
@@ -173,11 +190,11 @@ export function buildRecipe(recipe, bean, dripperId, cond, settings, adjust) {
   temp += adjust.tempDelta || 0;
   temp = clamp(temp, 80, 96);
 
-  const umPerClick = settings.umPerClick || 4.545;
-  const baseUm = recipe.grind_um_by_roast[roastKey];
-  let clicks = Math.round(baseUm / umPerClick) + (d.grindClicksDelta || 0);
-  if (lev.strength?.type === "grindOffset") clicks += lev.strength.grindClicksDelta?.[strength] || 0;
-  clicks += adjust.grindDelta || 0;
+  const umPerStep = grinder?.umPerStep || grinder?.umPerClick || REF_UM_PER_CLICK;
+  let um = recipe.grind_um_by_roast[roastKey] + (d.grindClicksDelta || 0) * REF_UM_PER_CLICK;
+  if (lev.strength?.type === "grindOffset") um += (lev.strength.grindClicksDelta?.[strength] || 0) * REF_UM_PER_CLICK;
+  um += (dr.grindOffsetUm || 0) + (adjust.grindDeltaUm || 0);
+  const clicks = Math.round(um / umPerStep);
 
   let pours;
   const interval = lev.pourInterval_s || 45;
@@ -216,7 +233,9 @@ export function buildRecipe(recipe, bean, dripperId, cond, settings, adjust) {
     ice_g: recipe.ice_g,
     temp_c: temp,
     grind_clicks: clicks,
-    grind_um: Math.round(clicks * umPerClick),
+    grind_um: Math.round(um),
+    grind_unit: grinder?.unit || "클릭",
+    grinderName: grinder?.name || "",
     pours,
     targetTime_s: Math.max(targetTime, lastT + 30),
     taste,
@@ -227,8 +246,9 @@ export function buildRecipe(recipe, bean, dripperId, cond, settings, adjust) {
 
 // ---------- 학습 ----------
 // 평가 1건 → 다음 추출 보정 (한 번에 레버 하나)
+const STEP_UM = 25; // 분쇄 보정 1회 = 25µm (매버릭 약 5클릭)
 export function learnFromRating(adjust, rating, built, recipe) {
-  const a = { ...adjust };
+  const a = { grindDeltaUm: 0, ...adjust };
   const firstSplit = recipe.levers?.tasteDirection?.type === "firstSplit";
   a.goodStreak = rating.stars >= 4 ? (a.goodStreak || 0) + 1 : 0;
   if (a.goodStreak >= 3) a.locked = true;
@@ -238,9 +258,9 @@ export function learnFromRating(adjust, rating, built, recipe) {
   const t = rating.actualTime_s;
   const target = built.targetTime_s;
   let change = null;
-  if (t && t > target + 30) { a.grindDelta += 5; change = "추출이 느렸음 → 분쇄 5클릭 굵게"; }
-  else if (t && t < target - 30) { a.grindDelta -= 5; change = "추출이 빨랐음 → 분쇄 5클릭 가늘게"; }
-  else if (rating.bitter === "strong") { a.grindDelta += 5; change = "쓴맛·떫음 → 분쇄 5클릭 굵게"; }
+  if (t && t > target + 30) { a.grindDeltaUm += STEP_UM; change = `추출이 느렸음 → 분쇄 ${STEP_UM}µm 굵게`; }
+  else if (t && t < target - 30) { a.grindDeltaUm -= STEP_UM; change = `추출이 빨랐음 → 분쇄 ${STEP_UM}µm 가늘게`; }
+  else if (rating.bitter === "strong") { a.grindDeltaUm += STEP_UM; change = `쓴맛·떫음 → 분쇄 ${STEP_UM}µm 굵게`; }
   else if (rating.acidity === "high") {
     if (firstSplit && built.taste < 2) { a.tasteShift += 1; change = "산미 과함 → 첫 푸어 줄임(단맛 쪽 1칸)"; }
     else { a.tempDelta -= 1; change = "산미 과함 → 온도 1°C 낮춤"; }
@@ -252,13 +272,13 @@ export function learnFromRating(adjust, rating, built, recipe) {
     else { a.bloomExtra += 10; change = "단맛 부족 → 뜸 10초 늘림"; }
   } else if (rating.strength === "weak") {
     if (firstSplit && built.strength !== "strong") { a.strengthShift += 1; change = "연함 → 후반 푸어 1회 추가"; }
-    else { a.grindDelta -= 5; change = "연함 → 분쇄 5클릭 가늘게"; }
+    else { a.grindDeltaUm -= STEP_UM; change = `연함 → 분쇄 ${STEP_UM}µm 가늘게`; }
   } else if (rating.strength === "strong") {
     if (firstSplit && built.strength !== "light") { a.strengthShift -= 1; change = "진함 → 후반 푸어 1회 줄임"; }
-    else { a.grindDelta += 5; change = "진함 → 분쇄 5클릭 굵게"; }
+    else { a.grindDeltaUm += STEP_UM; change = `진함 → 분쇄 ${STEP_UM}µm 굵게`; }
   }
   a.tempDelta = clamp(a.tempDelta, -4, 4);
-  a.grindDelta = clamp(a.grindDelta, -30, 30);
+  a.grindDeltaUm = clamp(a.grindDeltaUm, -150, 150);
   a.tasteShift = clamp(a.tasteShift, -2, 2);
   a.strengthShift = clamp(a.strengthShift, -2, 2);
   a.bloomExtra = clamp(a.bloomExtra, 0, 30);
