@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오늘의 드립">
+<meta name="theme-color" content="#1b1410">
+<title>오늘의 드립</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">오늘의 드립</h1>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="on">☕<span>오늘</span></button>
+  <button data-tab="beans">🫘<span>원두</span></button>
+  <button data-tab="history">📒<span>기록</span></button>
+  <button data-tab="settings">⚙️<span>설정</span></button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>

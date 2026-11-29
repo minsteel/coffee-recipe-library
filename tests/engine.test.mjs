@@ -1,0 +1,82 @@
+// node tests/engine.test.mjs
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  effectiveCondition, pickRecipes, buildRecipe, getAdjust, learnFromRating, recordRating,
+  scoreBean, recipeFits,
+} from "../app/engine.js";
+
+const lib = JSON.parse(readFileSync(new URL("../library.json", import.meta.url)));
+const R = id => lib.recipes.find(r => r.id === id);
+const settings = { umPerClick: 4.545 };
+const bean = { id: "b1", name: "예가체프", roast: 1, roastDate: "2026-11-15", remaining_g: 200 };
+const base = { mode: "hot", sleep: "normal", stomach: "ok", taste: 0, strength: "normal", time: "long", dripper: "A27" };
+const noAdj = getAdjust({}, "x");
+const state0 = { history: [], recipeStats: {}, adjust: {} };
+
+// 4:6 맛 방향 배분
+for (const [taste, first] of [[-2, 60], [0, 45], [2, 30]]) {
+  const b = buildRecipe(R("F1-46-method"), bean, "A27", { ...base, taste }, settings, noAdj);
+  assert.equal(b.pours[0].amount_g, first);
+  assert.equal(b.pours[1].cumulative_g, 90);
+  assert.equal(b.pours.at(-1).cumulative_g, 225);
+}
+// 4:6 농도 = 후반 푸어 횟수
+for (const [strength, n] of [["light", 3], ["normal", 4], ["strong", 5]]) {
+  const b = buildRecipe(R("F1-46-method"), bean, "A27", { ...base, strength }, settings, noAdj);
+  assert.equal(b.pours.length, n, strength);
+  assert.equal(b.pours.at(-1).cumulative_g, 225);
+}
+// 클릭 환산 + 칼리타 보정
+const a27 = buildRecipe(R("F2-balanced-4pour"), bean, "A27", base, settings, noAdj);
+assert.equal(a27.grind_clicks, 154);
+const kal = buildRecipe(R("F2-balanced-4pour"), bean, "Kalita101", base, settings, noAdj);
+assert.equal(kal.grind_clicks, 165);
+assert.equal(kal.pours.length, 3, "칼리타는 3푸어");
+// 5분 모드
+assert.equal(buildRecipe(R("F2-balanced-4pour"), bean, "A27", { ...base, time: "short" }, settings, noAdj).pours.length, 3);
+// 아이스
+const iced = buildRecipe(R("F5-flash-iced"), bean, "A27", { ...base, mode: "iced", taste: 2 }, settings, noAdj);
+assert.equal(iced.ice_g, 100); assert.equal(iced.pours[0].amount_g, 23); assert.equal(iced.pours.at(-1).cumulative_g, 170);
+// 속 예민 → 단맛 쪽 + 온도 -2
+const c = effectiveCondition({ ...base, stomach: "sensitive" });
+assert.equal(c.taste, 1);
+assert.equal(buildRecipe(R("F2-balanced-4pour"), bean, "A27", c, settings, noAdj).temp_c, 91);
+// 호환 필터
+assert.equal(recipeFits(R("F3-clean-2pour"), "Kalita101", 1, "hot"), false);
+assert.equal(recipeFits(R("F4-kalita-3hole"), "A27", 3, "hot"), false);
+assert.equal(recipeFits(R("F5-flash-iced"), "A27", 3, "hot"), false);
+// 추천: 칼리타 + 단맛 → F4, 아이스 → F5
+const noExplore = () => 0.99;
+const dark = { ...bean, id: "b2", roast: 3 };
+assert.equal(pickRecipes(lib, dark, "Kalita101", { ...base, taste: 2, dripper: "Kalita101" }, state0, noExplore).main.recipe.id, "F4-kalita-3hole");
+assert.equal(pickRecipes(lib, bean, "A27", { ...base, mode: "iced" }, state0, noExplore).main.recipe.id, "F5-flash-iced");
+assert.equal(pickRecipes(lib, bean, "A27", { ...base, taste: -2 }, state0, noExplore).main.recipe.id, "F1-46-method");
+assert.equal(pickRecipes(lib, bean, "A27", { ...base, taste: -2 }, state0, () => 0).explore, true);
+// 원두: 속 예민하면 다크 쪽 선호
+const light = scoreBean(bean, { ...c }, state0, new Date("2026-11-29")).score;
+const darker = scoreBean({ ...bean, roast: 4 }, { ...c }, state0, new Date("2026-11-29")).score;
+assert.ok(darker > light);
+
+// 학습: 산미 과함 → 4:6이면 첫 푸어 줄임
+const built = buildRecipe(R("F1-46-method"), bean, "A27", base, settings, noAdj);
+let out = learnFromRating(noAdj, { stars: 3, acidity: "high", sweetness: "ok", bitter: "none", strength: "ok", actualTime_s: 210 }, built, R("F1-46-method"));
+assert.equal(out.adjust.tasteShift, 1);
+assert.equal(buildRecipe(R("F1-46-method"), bean, "A27", base, settings, out.adjust).pours[0].amount_g, 38);
+// 추출 느림이 최우선 → 분쇄 굵게
+out = learnFromRating(noAdj, { stars: 2, acidity: "high", bitter: "strong", actualTime_s: 400 }, built, R("F1-46-method"));
+assert.equal(out.adjust.grindDelta, 5); assert.equal(out.adjust.tasteShift, 0);
+// 3연속 4점 이상이면 고정
+let adj = noAdj;
+for (let i = 0; i < 3; i++) adj = learnFromRating(adj, { stars: 5, acidity: "high", actualTime_s: 210 }, built, R("F1-46-method")).adjust;
+assert.equal(adj.locked, true);
+// recordRating: 점수 누적 + 보정 저장
+const brew = { id: "h1", beanId: "b1", roast: 1, cond: base, built };
+const st = { ...state0, history: [{ ...brew }] };
+const rec = recordRating(st, brew, { stars: 4, acidity: "low", actualTime_s: 210 }, R("F1-46-method"));
+assert.deepEqual(Object.values(rec.state.recipeStats)[0], { n: 1, sum: 4 });
+assert.equal(rec.state.adjust["b1|F1-46-method|A27"].tasteShift, -1);
+assert.ok(rec.state.history[0].rating);
+assert.equal(st.history[0].rating, undefined, "원본 state 불변");
+
+console.log("all engine tests passed");

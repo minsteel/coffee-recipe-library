@@ -1,0 +1,294 @@
+// 추천·레시피 계산·학습 로직 (UI와 분리된 순수 함수)
+
+export const TASTE_LABEL = { "-2": "산미 ++", "-1": "산미 +", "0": "균형", "1": "단맛 +", "2": "단맛 ++" };
+export const STRENGTH_LABEL = { light: "가볍게", normal: "보통", strong: "진하게" };
+export const ROAST_LABEL = { 1: "라이트", 2: "미디엄 라이트", 3: "미디엄", 4: "미디엄 다크", 5: "다크" };
+const STRENGTHS = ["light", "normal", "strong"];
+const PRIOR_MEAN = 3.5;
+const PRIOR_WEIGHT = 3;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+export function daysSince(dateStr, today = new Date()) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + "T00:00:00");
+  return Math.floor((today - d) / 86400000);
+}
+
+export function roastBand(roast) {
+  return roast <= 2 ? "light" : roast === 3 ? "medium" : "dark";
+}
+
+// 오늘 입력 → 실제로 적용할 맛 방향·농도
+export function effectiveCondition(c) {
+  let taste = c.taste;
+  let strength = c.strength;
+  if (c.stomach === "sensitive") taste = clamp(taste + 1, -2, 2);
+  if (c.sleep === "tired" && strength === "light") strength = "normal";
+  return { ...c, taste, strength };
+}
+
+// ---------- 원두 선택 ----------
+export function beanDefaults(roast) {
+  // 배전도 기준 기본 맛 프로파일 (1~5)
+  return {
+    1: { acidity: 5, sweetness: 3, body: 2 },
+    2: { acidity: 4, sweetness: 4, body: 3 },
+    3: { acidity: 3, sweetness: 4, body: 3 },
+    4: { acidity: 2, sweetness: 3, body: 4 },
+    5: { acidity: 1, sweetness: 2, body: 5 },
+  }[roast];
+}
+
+export function beanProfile(bean) {
+  const d = beanDefaults(bean.roast);
+  return {
+    acidity: bean.acidity ?? d.acidity,
+    sweetness: bean.sweetness ?? d.sweetness,
+    body: bean.body ?? d.body,
+  };
+}
+
+export function scoreBean(bean, cond, state, today = new Date()) {
+  const p = beanProfile(bean);
+  const reasons = [];
+  let s = 0;
+  const age = daysSince(bean.roastDate, today);
+  if (age !== null) {
+    if (age < 3) { s -= 2; reasons.push("로스팅 직후라 가스가 많음"); }
+    else if (age <= 7) s += 1;
+    else if (age <= 30) { s += 2; reasons.push(`로스팅 ${age}일차, 맛이 좋은 시기`); }
+    else if (age <= 45) s += 0;
+    else { s -= 2; reasons.push("로스팅 후 오래됨"); }
+  }
+  // 맛 방향: 음수 = 산미, 양수 = 단맛
+  if (cond.taste < 0) { s += (p.acidity - 3) * -cond.taste * 0.8; if (p.acidity >= 4) reasons.push("산미가 살아있는 원두"); }
+  if (cond.taste > 0) { s += (p.sweetness - 3) * cond.taste * 0.8 + (p.acidity <= 3 ? 0.5 : -0.5) * cond.taste; if (p.sweetness >= 4) reasons.push("단맛이 좋은 원두"); }
+  if (cond.stomach === "sensitive") { s += (3 - p.acidity) * 0.8 + (bean.roast >= 3 ? 1 : -1); if (p.acidity <= 2) reasons.push("산미가 낮아 속에 편함"); }
+  if (cond.sleep === "tired") s += (p.body - 3) * 0.6;
+  if (cond.strength === "strong") s += (p.body - 3) * 0.4;
+  if (cond.mode === "iced") { s += (p.acidity - 3) * 0.5; }
+  const hist = (state.history || []).filter(h => h.beanId === bean.id && h.rating);
+  if (hist.length) {
+    const avg = hist.reduce((a, h) => a + h.rating.stars, 0) / hist.length;
+    s += (avg - 3) * 0.5;
+  }
+  return { score: s, reasons };
+}
+
+export function eligibleBeans(beans, cond) {
+  const dose = cond.mode === "iced" ? 18 : 15;
+  return beans.filter(b => b.remaining_g == null || b.remaining_g === "" || Number(b.remaining_g) >= dose);
+}
+
+// ---------- 레시피 선택 ----------
+export function recipeFits(recipe, dripperId, roast, mode) {
+  const d = recipe.drippers[dripperId];
+  if (!d || d.fit === "no") return false;
+  if (recipe.mode !== mode) return false;
+  if (recipe.status === "retired") return false;
+  const [lo, hi] = recipe.roastRange;
+  return roast >= lo && roast <= hi;
+}
+
+export function contextKey(recipeId, dripperId, roast, taste) {
+  const t = taste < 0 ? "acid" : taste > 0 ? "sweet" : "even";
+  return `${recipeId}|${dripperId}|${roastBand(roast)}|${t}`;
+}
+
+export function contextStats(state, key) {
+  return state.recipeStats?.[key] || { n: 0, sum: 0 };
+}
+
+export function bayesScore(stats) {
+  return (PRIOR_MEAN * PRIOR_WEIGHT + stats.sum) / (PRIOR_WEIGHT + stats.n);
+}
+
+function rulePrior(recipe, dripperId, cond) {
+  const fam = recipe.family;
+  let s = 0;
+  const fit = recipe.drippers[dripperId]?.fit;
+  if (fit === "best") s += 0.3;
+  if (fam === "4:6" && cond.taste !== 0 && cond.time !== "short") s += 0.6;
+  if (fam === "clean" && cond.taste < 0) s += 0.4 + (cond.time === "short" ? 0.3 : 0);
+  if (fam === "balanced" && cond.taste === 0) s += 0.4;
+  if (fam === "balanced" && cond.time === "short") s += 0.3;
+  if (fam === "kalita-center" && cond.taste > 0) s += 0.5;
+  if (cond.stomach === "sensitive" && (fam === "kalita-center" || fam === "4:6")) s += 0.3;
+  if (recipe.status === "candidate") s -= 0.2;
+  return s;
+}
+
+// rng 주입 가능 (테스트용)
+export function pickRecipes(library, bean, dripperId, cond, state, rng = Math.random) {
+  const list = library.recipes.filter(r => recipeFits(r, dripperId, bean.roast, cond.mode));
+  if (!list.length) return { main: null, alt: null, explore: false };
+  const scored = list.map(r => {
+    const stats = contextStats(state, contextKey(r.id, dripperId, bean.roast, cond.taste));
+    return { recipe: r, stats, score: bayesScore(stats) + rulePrior(r, dripperId, cond) };
+  }).sort((a, b) => b.score - a.score);
+  const main = scored[0];
+  let alt = scored[1] || null;
+  let explore = false;
+  if (scored.length > 1 && rng() < 0.2) {
+    // 탐색: 평가가 가장 적은 레시피를 대안으로
+    const rest = scored.slice(1).sort((a, b) => a.stats.n - b.stats.n);
+    alt = rest[0];
+    explore = true;
+  }
+  return { main, alt, explore };
+}
+
+// ---------- 레시피 계산 ----------
+export function adjKey(beanId, recipeId, dripperId) {
+  return `${beanId}|${recipeId}|${dripperId}`;
+}
+
+export function getAdjust(state, key) {
+  return state.adjust?.[key] || { tasteShift: 0, strengthShift: 0, tempDelta: 0, grindDelta: 0, bloomExtra: 0, goodStreak: 0, locked: false };
+}
+
+function splitEven(total, count) {
+  const base = Math.floor(total / count);
+  const arr = Array(count).fill(base);
+  arr[count - 1] += total - base * count;
+  return arr;
+}
+
+export function buildRecipe(recipe, bean, dripperId, cond, settings, adjust) {
+  const d = recipe.drippers[dripperId];
+  const roastKey = String(bean.roast);
+  const lev = recipe.levers || {};
+  const taste = clamp(cond.taste + (adjust.tasteShift || 0), -2, 2);
+  const sIdx = clamp(STRENGTHS.indexOf(cond.strength) + (adjust.strengthShift || 0), 0, 2);
+  const strength = STRENGTHS[sIdx];
+
+  let temp = recipe.temp_c_by_roast[roastKey];
+  if (lev.tasteDirection?.type === "tempOffset" || lev.tasteDirection?.type === "tempAndBloom") {
+    temp += lev.tasteDirection.tempOffset_c?.[String(taste)] || 0;
+  }
+  if (cond.stomach === "sensitive") temp -= 2;
+  temp += adjust.tempDelta || 0;
+  temp = clamp(temp, 80, 96);
+
+  const umPerClick = settings.umPerClick || 4.545;
+  const baseUm = recipe.grind_um_by_roast[roastKey];
+  let clicks = Math.round(baseUm / umPerClick) + (d.grindClicksDelta || 0);
+  if (lev.strength?.type === "grindOffset") clicks += lev.strength.grindClicksDelta?.[strength] || 0;
+  clicks += adjust.grindDelta || 0;
+
+  let pours;
+  const interval = lev.pourInterval_s || 45;
+  if (lev.tasteDirection?.type === "firstSplit") {
+    const P1 = lev.tasteDirection.phaseWater_g;
+    const first = lev.tasteDirection.firstPour_g[String(taste)];
+    const count = lev.strength?.pourCount?.[strength] || 2;
+    const later = splitEven(lev.strength.phaseWater_g, count);
+    const amounts = [first, P1 - first, ...later];
+    let cum = 0;
+    pours = amounts.map((g, i) => {
+      cum += g;
+      return { t_s: i * interval, amount_g: g, cumulative_g: cum, style: i === 0 ? "bloom" : "spiral" };
+    });
+  } else {
+    const variant = cond.time === "short" && recipe.pourVariants?.quick ? "quick" : d.pourOverride;
+    const src = recipe.pourVariants?.[variant] || recipe.pours;
+    let bloomExtra = (adjust.bloomExtra || 0);
+    if (lev.tasteDirection?.type === "tempAndBloom") bloomExtra += lev.tasteDirection.bloomExtra_s?.[String(taste)] || 0;
+    let prev = 0;
+    pours = src.map((p, i) => {
+      const out = { ...p, t_s: i === 0 ? 0 : p.t_s + bloomExtra, amount_g: p.cumulative_g - prev };
+      prev = p.cumulative_g;
+      return out;
+    });
+  }
+  const lastT = pours[pours.length - 1].t_s;
+  const targetTime = recipe.targetTime_s + (d.targetTimeDelta_s || 0) + (adjust.bloomExtra || 0);
+  return {
+    recipeId: recipe.id,
+    name: recipe.name,
+    mode: recipe.mode,
+    dripperId,
+    dose_g: recipe.dose_g,
+    water_g: recipe.water_g,
+    ice_g: recipe.ice_g,
+    temp_c: temp,
+    grind_clicks: clicks,
+    grind_um: Math.round(clicks * umPerClick),
+    pours,
+    targetTime_s: Math.max(targetTime, lastT + 30),
+    taste,
+    strength,
+    finish: recipe.finish || "",
+  };
+}
+
+// ---------- 학습 ----------
+// 평가 1건 → 다음 추출 보정 (한 번에 레버 하나)
+export function learnFromRating(adjust, rating, built, recipe) {
+  const a = { ...adjust };
+  const firstSplit = recipe.levers?.tasteDirection?.type === "firstSplit";
+  a.goodStreak = rating.stars >= 4 ? (a.goodStreak || 0) + 1 : 0;
+  if (a.goodStreak >= 3) a.locked = true;
+  if (rating.stars <= 2) a.locked = false;
+  if (a.locked) return { adjust: a, change: "최근 3회 연속 좋음 → 현재 설정 고정" };
+
+  const t = rating.actualTime_s;
+  const target = built.targetTime_s;
+  let change = null;
+  if (t && t > target + 30) { a.grindDelta += 5; change = "추출이 느렸음 → 분쇄 5클릭 굵게"; }
+  else if (t && t < target - 30) { a.grindDelta -= 5; change = "추출이 빨랐음 → 분쇄 5클릭 가늘게"; }
+  else if (rating.bitter === "strong") { a.grindDelta += 5; change = "쓴맛·떫음 → 분쇄 5클릭 굵게"; }
+  else if (rating.acidity === "high") {
+    if (firstSplit && built.taste < 2) { a.tasteShift += 1; change = "산미 과함 → 첫 푸어 줄임(단맛 쪽 1칸)"; }
+    else { a.tempDelta -= 1; change = "산미 과함 → 온도 1°C 낮춤"; }
+  } else if (rating.acidity === "low") {
+    if (firstSplit && built.taste > -2) { a.tasteShift -= 1; change = "산미 부족 → 첫 푸어 늘림(산미 쪽 1칸)"; }
+    else { a.tempDelta += 1; change = "산미 부족 → 온도 1°C 높임"; }
+  } else if (rating.sweetness === "low") {
+    if (firstSplit && built.taste < 2) { a.tasteShift += 1; change = "단맛 부족 → 첫 푸어 줄임(단맛 쪽 1칸)"; }
+    else { a.bloomExtra += 10; change = "단맛 부족 → 뜸 10초 늘림"; }
+  } else if (rating.strength === "weak") {
+    if (firstSplit && built.strength !== "strong") { a.strengthShift += 1; change = "연함 → 후반 푸어 1회 추가"; }
+    else { a.grindDelta -= 5; change = "연함 → 분쇄 5클릭 가늘게"; }
+  } else if (rating.strength === "strong") {
+    if (firstSplit && built.strength !== "light") { a.strengthShift -= 1; change = "진함 → 후반 푸어 1회 줄임"; }
+    else { a.grindDelta += 5; change = "진함 → 분쇄 5클릭 굵게"; }
+  }
+  a.tempDelta = clamp(a.tempDelta, -4, 4);
+  a.grindDelta = clamp(a.grindDelta, -30, 30);
+  a.tasteShift = clamp(a.tasteShift, -2, 2);
+  a.strengthShift = clamp(a.strengthShift, -2, 2);
+  a.bloomExtra = clamp(a.bloomExtra, 0, 30);
+  return { adjust: a, change };
+}
+
+export function recordRating(state, brew, rating, recipe) {
+  const s = structuredClone(state);
+  const key = contextKey(brew.built.recipeId, brew.built.dripperId, brew.roast, brew.cond.taste);
+  s.recipeStats ??= {};
+  const st = s.recipeStats[key] || { n: 0, sum: 0 };
+  s.recipeStats[key] = { n: st.n + 1, sum: st.sum + rating.stars };
+  s.adjust ??= {};
+  const ak = adjKey(brew.beanId, brew.built.recipeId, brew.built.dripperId);
+  const { adjust, change } = learnFromRating(getAdjust(s, ak), rating, brew.built, recipe);
+  s.adjust[ak] = adjust;
+  const h = s.history.find(x => x.id === brew.id);
+  if (h) { h.rating = rating; h.learned = change; }
+  return { state: s, change };
+}
+
+// 레시피 전체 평균 (베스트 레시피 표시용)
+export function recipeLeaderboard(state, library) {
+  const agg = {};
+  for (const h of state.history || []) {
+    if (!h.rating) continue;
+    const k = h.built.recipeId;
+    agg[k] ??= { n: 0, sum: 0 };
+    agg[k].n++; agg[k].sum += h.rating.stars;
+  }
+  return library.recipes.map(r => {
+    const a = agg[r.id] || { n: 0, sum: 0 };
+    return { id: r.id, name: r.name, status: r.status, n: a.n, avg: a.n ? a.sum / a.n : null, score: bayesScore(a) };
+  }).sort((x, y) => y.score - x.score);
+}

@@ -1,0 +1,406 @@
+import {
+  TASTE_LABEL, STRENGTH_LABEL, ROAST_LABEL, effectiveCondition, eligibleBeans, scoreBean,
+  pickRecipes, buildRecipe, getAdjust, adjKey, recordRating, recipeLeaderboard, daysSince,
+} from "./engine.js";
+
+const STORE = "coffee.v1";
+const LIB_CACHE = "coffee.library";
+const view = document.getElementById("view");
+const title = document.getElementById("title");
+
+// ---------- 상태 ----------
+const defaultState = () => ({
+  beans: [],
+  history: [],
+  recipeStats: {},
+  adjust: {},
+  settings: { umPerClick: 4.545, defaultDripper: "A27" },
+  lastCond: { mode: "hot", sleep: "normal", stomach: "ok", taste: 0, strength: "normal", time: "long", dripper: "A27" },
+});
+let state = load();
+let library = null;
+let session = null; // 진행 중인 추천/추출
+
+function load() {
+  try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORE) || "{}") }; }
+  catch { return defaultState(); }
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { alert("저장 실패: " + e.message); }
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function loadLibrary(force = false) {
+  try {
+    const res = await fetch("../library.json", { cache: force ? "reload" : "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    library = await res.json();
+    localStorage.setItem(LIB_CACHE, JSON.stringify(library));
+  } catch {
+    const cached = localStorage.getItem(LIB_CACHE);
+    library = cached ? JSON.parse(cached) : { recipes: [], equipment: { drippers: {} } };
+  }
+}
+const dripperName = id => library?.equipment?.drippers?.[id]?.name || id;
+
+// ---------- 공통 UI ----------
+function seg(name, options, value) {
+  return `<div class="seg" data-seg="${name}">${options.map(([v, l]) =>
+    `<button type="button" data-v="${esc(v)}" class="${String(v) === String(value) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+}
+function bindSeg(root, onChange) {
+  root.querySelectorAll("[data-seg]").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    onChange(g.dataset.seg, b.dataset.v);
+  }));
+}
+function setTab(tab) {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  stopTimer();
+  ({ today: renderToday, beans: renderBeans, history: renderHistory, settings: renderSettings })[tab]();
+  window.scrollTo(0, 0);
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) setTab(b.dataset.tab);
+});
+
+// ---------- 오늘 ----------
+function renderToday() {
+  title.textContent = "오늘의 드립";
+  const c = state.lastCond;
+  const drippers = Object.entries(library.equipment.drippers || {}).map(([id, d]) => [id, d.name]);
+  if (!state.beans.length) {
+    view.innerHTML = `<div class="card"><h2>원두를 먼저 등록해주세요</h2>
+      <p class="muted">이름·배전도·로스팅일만 넣으면 돼요.</p>
+      <button class="btn" id="goBeans">원두 추가하기</button></div>`;
+    document.getElementById("goBeans").onclick = () => { setTab("beans"); editBean(); };
+    return;
+  }
+  view.innerHTML = `
+  <div class="card">
+    <h3>핫 / 아이스</h3>${seg("mode", [["hot", "🔥 핫"], ["iced", "🧊 아이스"]], c.mode)}
+    <h3>오늘 맛 방향</h3>
+    <input type="range" min="-2" max="2" step="1" id="taste" value="${c.taste}">
+    <div class="row between muted"><span>산미</span><span id="tasteLbl">${TASTE_LABEL[c.taste]}</span><span>단맛</span></div>
+    <h3>농도</h3>${seg("strength", Object.entries(STRENGTH_LABEL), c.strength)}
+    <h3>수면 / 피로</h3>${seg("sleep", [["good", "개운"], ["normal", "보통"], ["tired", "피곤"]], c.sleep)}
+    <h3>속 상태</h3>${seg("stomach", [["ok", "편안"], ["sensitive", "예민"]], c.stomach)}
+    <h3>시간 여유</h3>${seg("time", [["short", "5분"], ["long", "여유"]], c.time)}
+    <h3>드리퍼</h3>${seg("dripper", drippers, c.dripper)}
+    <button class="btn" id="recommend">추천 받기</button>
+  </div>`;
+  bindSeg(view, (k, v) => { state.lastCond[k] = v; save(); });
+  const t = document.getElementById("taste");
+  t.oninput = () => { state.lastCond.taste = Number(t.value); document.getElementById("tasteLbl").textContent = TASTE_LABEL[t.value]; save(); };
+  document.getElementById("recommend").onclick = recommend;
+}
+
+function recommend() {
+  const cond = effectiveCondition({ ...state.lastCond, taste: Number(state.lastCond.taste) });
+  const beans = eligibleBeans(state.beans, cond);
+  const options = [];
+  for (const bean of beans) {
+    const { score, reasons } = scoreBean(bean, cond, state);
+    const picks = pickRecipes(library, bean, cond.dripper, cond, state);
+    if (picks.main) options.push({ bean, score: score + picks.main.score, reasons, picks });
+  }
+  options.sort((a, b) => b.score - a.score);
+  if (!options.length) {
+    view.innerHTML = `<div class="card warn notice">조건에 맞는 원두·레시피가 없어요. 원두 남은 양이나 드리퍼를 확인해주세요.</div>
+      <button class="btn ghost" id="back">돌아가기</button>`;
+    document.getElementById("back").onclick = renderToday;
+    return;
+  }
+  const best = options[0];
+  const altBean = options[1];
+  const make = (bean, pick) => buildRecipe(pick.recipe, bean, cond.dripper, cond, state.settings,
+    getAdjust(state, adjKey(bean.id, pick.recipe.id, cond.dripper)));
+  const cards = [
+    { label: "추천", bean: best.bean, pick: best.picks.main, reasons: best.reasons },
+  ];
+  if (best.picks.alt) cards.push({ label: best.picks.explore ? "오늘의 실험" : "다른 레시피", bean: best.bean, pick: best.picks.alt, reasons: [] });
+  if (altBean) cards.push({ label: "다른 원두", bean: altBean.bean, pick: altBean.picks.main, reasons: altBean.reasons });
+  session = { cond, cards: cards.map(x => ({ ...x, built: make(x.bean, x.pick) })) };
+  const notes = [];
+  if (cond.stomach === "sensitive") notes.push("속이 예민하다고 해서 단맛 쪽으로 1칸, 온도 2°C 낮췄어요.");
+  if (cond.taste !== Number(state.lastCond.taste) && cond.stomach !== "sensitive") notes.push("맛 방향을 보정했어요.");
+  view.innerHTML = `${notes.map(n => `<div class="notice">${esc(n)}</div>`).join("")}
+    ${session.cards.map((x, i) => recipeCard(x, i)).join("")}
+    <button class="btn ghost" id="back">조건 다시 고르기</button>`;
+  view.querySelectorAll("[data-brew]").forEach(b => b.onclick = () => startBrew(Number(b.dataset.brew)));
+  document.getElementById("back").onclick = renderToday;
+}
+
+function recipeCard(x, i) {
+  const b = x.built, bean = x.bean, stats = x.pick.stats;
+  const age = daysSince(bean.roastDate);
+  const isNew = x.pick.recipe.status === "candidate";
+  return `<div class="card">
+    <div class="row between"><span class="pill ${i === 0 ? "new" : ""}">${esc(x.label)}</span>
+      <span class="muted">${stats.n ? `내 평가 ${(stats.sum / stats.n).toFixed(1)}★ · ${stats.n}회` : "아직 평가 없음"}</span></div>
+    <h2>${esc(bean.name)}</h2>
+    <div class="muted">${ROAST_LABEL[bean.roast]}${age !== null ? ` · 로스팅 ${age}일차` : ""}</div>
+    <h3>${esc(b.name)} ${isNew ? '<span class="pill new">새 후보</span>' : ""}</h3>
+    ${statsGrid(b)}
+    ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 2).map(esc).join(" · ")}</div>` : ""}
+    <button class="btn" data-brew="${i}">이걸로 내리기</button>
+  </div>`;
+}
+
+function statsGrid(b) {
+  return `<div class="stats">
+    <div><b>${b.dose_g}g</b><small>원두</small></div>
+    <div><b>${b.water_g}g</b><small>물${b.ice_g ? ` +얼음 ${b.ice_g}` : ""}</small></div>
+    <div><b>${b.temp_c}°</b><small>온도</small></div>
+    <div><b>${b.grind_clicks}</b><small>클릭 (${b.grind_um}µm)</small></div>
+  </div>
+  <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}</div>`;
+}
+
+// ---------- 추출 / 타이머 ----------
+let timer = null, t0 = 0, elapsed = 0, wakeLock = null;
+function stopTimer() {
+  if (timer) cancelAnimationFrame(timer);
+  timer = null;
+  wakeLock?.release?.().catch(() => {}); wakeLock = null;
+}
+
+function startBrew(i) {
+  const x = session.cards[i];
+  const b = x.built;
+  session.active = x;
+  elapsed = 0;
+  title.textContent = b.name;
+  view.innerHTML = `<div class="card">
+    <h2>${esc(x.bean.name)}</h2>
+    ${statsGrid(b)}
+    ${b.ice_g ? `<div class="notice">서버에 얼음 ${b.ice_g}g을 먼저 담아주세요.</div>` : ""}
+    <div class="timer" id="clock">0:00</div>
+    <div class="next" id="next"></div>
+    <div class="row"><button class="btn" id="startBtn">시작</button><button class="btn ghost" id="resetBtn">리셋</button></div>
+    <ul class="steps" id="steps">${b.pours.map((p, k) => `<li data-k="${k}">
+      <span>${mmss(p.t_s)} · ${k === 0 ? "뜸" : `${k}차`} ${p.style === "center" ? "(중앙)" : p.style === "continuous" ? "(연속)" : ""}</span>
+      <span>+${p.amount_g}g → <b>${p.cumulative_g}g</b></span></li>`).join("")}
+      <li><span>${mmss(b.targetTime_s)} · 추출 완료 목표</span><span>${esc(b.finish ? "섞어서 따르기" : "")}</span></li></ul>
+    <button class="btn" id="doneBtn">추출 완료 · 평가하기</button>
+  </div>`;
+  const startBtn = document.getElementById("startBtn");
+  startBtn.onclick = async () => {
+    if (timer) { elapsed += (performance.now() - t0) / 1000; stopTimer(); startBtn.textContent = "계속"; return; }
+    t0 = performance.now(); startBtn.textContent = "일시정지";
+    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+    tick();
+  };
+  document.getElementById("resetBtn").onclick = () => { stopTimer(); elapsed = 0; startBtn.textContent = "시작"; paint(0); };
+  document.getElementById("doneBtn").onclick = () => {
+    const secs = Math.round(elapsed + (timer ? (performance.now() - t0) / 1000 : 0));
+    stopTimer();
+    saveBrew(secs);
+  };
+  paint(0);
+}
+
+function tick() {
+  paint(elapsed + (performance.now() - t0) / 1000);
+  timer = requestAnimationFrame(tick);
+}
+
+function paint(sec) {
+  const b = session.active.built;
+  document.getElementById("clock").textContent = mmss(sec);
+  let cur = -1;
+  b.pours.forEach((p, k) => { if (sec >= p.t_s) cur = k; });
+  document.querySelectorAll("#steps li[data-k]").forEach(li => {
+    const k = Number(li.dataset.k);
+    li.className = k === cur ? "now" : k < cur ? "done" : "";
+  });
+  const nxt = b.pours[cur + 1];
+  document.getElementById("next").textContent = nxt
+    ? `다음: ${mmss(nxt.t_s)}에 ${nxt.cumulative_g}g까지 (${Math.ceil(nxt.t_s - sec)}초 후)`
+    : sec < b.targetTime_s ? "물줄기 마무리 · 드립 완료를 기다리세요" : "목표 시간 도달";
+}
+
+function saveBrew(actualTime) {
+  const x = session.active;
+  const dose = x.built.dose_g;
+  const bean = state.beans.find(b => b.id === x.bean.id);
+  if (bean && bean.remaining_g !== "" && bean.remaining_g != null) bean.remaining_g = Math.max(0, Number(bean.remaining_g) - dose);
+  const brew = {
+    id: uid(), date: new Date().toISOString(), beanId: x.bean.id, beanName: x.bean.name, roast: x.bean.roast,
+    cond: session.cond, built: x.built, actualTime_s: actualTime || null, rating: null,
+  };
+  state.history.unshift(brew);
+  save();
+  renderRate(brew.id);
+}
+
+// ---------- 평가 ----------
+function renderRate(brewId) {
+  const brew = state.history.find(h => h.id === brewId);
+  title.textContent = "평가";
+  const r = { stars: 0, acidity: "ok", sweetness: "ok", bitter: "none", strength: "ok", again: "", memo: "", actualTime_s: brew.actualTime_s };
+  view.innerHTML = `<div class="card">
+    <h2>${esc(brew.beanName)} · ${esc(brew.built.name)}</h2>
+    <div class="muted">${new Date(brew.date).toLocaleString("ko-KR")}</div>
+    <h3>전체 만족도</h3>
+    <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">★</button>`).join("")}</div>
+    <h3>산미</h3>${seg("acidity", [["low", "부족"], ["ok", "적당"], ["high", "과함"]], "ok")}
+    <h3>단맛</h3>${seg("sweetness", [["low", "부족"], ["ok", "적당"], ["high", "과함"]], "ok")}
+    <h3>쓴맛·떫음</h3>${seg("bitter", [["none", "없음"], ["some", "조금"], ["strong", "강함"]], "none")}
+    <h3>농도</h3>${seg("strength", [["weak", "연함"], ["ok", "적당"], ["strong", "진함"]], "ok")}
+    <h3>다시 마실래?</h3>${seg("again", [["yes", "예"], ["no", "아니오"]], "")}
+    <div class="field"><label>실제 추출 시간 (초)</label><input type="number" inputmode="numeric" id="atime" value="${brew.actualTime_s || ""}" placeholder="타이머 미사용 시 입력"></div>
+    <div class="field"><label>메모</label><textarea id="memo" rows="2" placeholder="예: 자몽 같은 산미, 끝맛 깔끔"></textarea></div>
+    <button class="btn" id="saveRate">평가 저장</button>
+    <button class="btn ghost" id="skip">나중에 하기</button>
+  </div>`;
+  const stars = document.getElementById("stars");
+  stars.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    r.stars = Number(b.dataset.n);
+    stars.querySelectorAll("button").forEach(x => x.classList.toggle("on", Number(x.dataset.n) <= r.stars));
+  };
+  bindSeg(view, (k, v) => { r[k] = v; });
+  document.getElementById("skip").onclick = () => setTab("history");
+  document.getElementById("saveRate").onclick = () => {
+    if (!r.stars) { alert("별점을 골라주세요"); return; }
+    r.memo = document.getElementById("memo").value.trim();
+    r.actualTime_s = Number(document.getElementById("atime").value) || null;
+    const recipe = library.recipes.find(x => x.id === brew.built.recipeId);
+    if (!recipe) { alert("레시피를 찾을 수 없어요 (라이브러리에서 삭제됨)"); return; }
+    const out = recordRating(state, brew, r, recipe);
+    state = out.state;
+    save();
+    view.innerHTML = `<div class="card"><h2>저장했어요 ${"★".repeat(r.stars)}</h2>
+      <div class="notice">${esc(out.change || "이번 평가로는 설정을 바꾸지 않았어요. 점수에만 반영했어요.")}</div>
+      <p class="muted">같은 원두로 이 레시피를 다시 추천할 때 적용돼요.</p>
+      <button class="btn" id="home">처음으로</button></div>`;
+    document.getElementById("home").onclick = () => setTab("today");
+  };
+}
+
+// ---------- 원두 ----------
+function renderBeans() {
+  title.textContent = "원두";
+  view.innerHTML = `<button class="btn" id="addBean">+ 원두 추가</button>
+    ${state.beans.map(b => {
+      const age = daysSince(b.roastDate);
+      return `<div class="card list-item" data-id="${b.id}">
+        <div><b>${esc(b.name)}</b><div class="muted">${ROAST_LABEL[b.roast]}${age !== null ? ` · ${age}일차` : ""}${b.remaining_g !== "" && b.remaining_g != null ? ` · 남은 양 ${b.remaining_g}g` : ""}</div></div>
+        <button class="btn small ghost" data-edit="${b.id}">수정</button></div>`;
+    }).join("") || '<p class="muted">등록된 원두가 없어요.</p>'}`;
+  document.getElementById("addBean").onclick = () => editBean();
+  view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editBean(b.dataset.edit));
+}
+
+function editBean(id) {
+  const bean = state.beans.find(b => b.id === id) || { id: uid(), name: "", roast: 3, roastDate: today(), remaining_g: "", origin: "", roaster: "", process: "", acidity: null, sweetness: null, body: null, notes: "" };
+  const isNew = !state.beans.some(b => b.id === bean.id);
+  title.textContent = isNew ? "원두 추가" : "원두 수정";
+  const slider = (k, l) => `<div class="field"><label>${l} <span id="${k}Lbl">${bean[k] ?? "자동"}</span></label>
+    <input type="range" min="0" max="5" step="1" id="${k}" value="${bean[k] ?? 0}"></div>`;
+  view.innerHTML = `<div class="card">
+    <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프"></div>
+    <h3>배전도 *</h3>${seg("roast", Object.entries(ROAST_LABEL).map(([k, v]) => [k, v.replace("미디엄 ", "M.")]), bean.roast)}
+    <div class="field"><label>로스팅일 *</label><input type="date" id="roastDate" value="${esc(bean.roastDate)}"></div>
+    <div class="field"><label>남은 양 (g) — 비우면 차감 안 함</label><input type="number" inputmode="numeric" id="remaining_g" value="${esc(bean.remaining_g)}"></div>
+    <h3>선택 입력</h3>
+    <div class="field"><label>로스터</label><input id="roaster" value="${esc(bean.roaster)}"></div>
+    <div class="field"><label>원산지</label><input id="origin" value="${esc(bean.origin)}"></div>
+    <h3>가공 방식</h3>${seg("process", [["washed", "워시드"], ["natural", "내추럴"], ["honey", "허니"], ["other", "기타"]], bean.process)}
+    <p class="muted">맛 슬라이더를 0에 두면 배전도 기본값을 써요.</p>
+    ${slider("acidity", "산미")}${slider("sweetness", "단맛")}${slider("body", "바디")}
+    <div class="field"><label>향미 노트</label><input id="notes" value="${esc(bean.notes)}" placeholder="자스민, 베리, 초콜릿"></div>
+    <button class="btn" id="saveBean">저장</button>
+    ${isNew ? "" : '<button class="btn danger" id="delBean">삭제</button>'}
+    <button class="btn ghost" id="cancel">취소</button></div>`;
+  bindSeg(view, (k, v) => { bean[k] = k === "roast" ? Number(v) : v; });
+  for (const k of ["acidity", "sweetness", "body"]) {
+    const el = document.getElementById(k);
+    el.oninput = () => { document.getElementById(k + "Lbl").textContent = el.value === "0" ? "자동" : el.value; };
+  }
+  document.getElementById("cancel").onclick = renderBeans;
+  document.getElementById("saveBean").onclick = () => {
+    const v = k => document.getElementById(k).value.trim();
+    bean.name = v("name");
+    bean.roastDate = v("roastDate");
+    if (!bean.name || !bean.roastDate) { alert("이름과 로스팅일을 입력해주세요"); return; }
+    bean.remaining_g = v("remaining_g") === "" ? "" : Number(v("remaining_g"));
+    bean.roaster = v("roaster"); bean.origin = v("origin"); bean.notes = v("notes");
+    for (const k of ["acidity", "sweetness", "body"]) { const n = Number(v(k)); bean[k] = n === 0 ? null : n; }
+    if (isNew) state.beans.push(bean);
+    else state.beans = state.beans.map(b => b.id === bean.id ? bean : b);
+    save(); renderBeans();
+  };
+  if (!isNew) document.getElementById("delBean").onclick = () => {
+    if (!confirm(`'${bean.name}'을(를) 삭제할까요?`)) return;
+    state.beans = state.beans.filter(b => b.id !== bean.id); save(); renderBeans();
+  };
+}
+
+// ---------- 기록 ----------
+function renderHistory() {
+  title.textContent = "기록";
+  const board = recipeLeaderboard(state, library).filter(x => x.n);
+  view.innerHTML = `${board.length ? `<div class="card"><h2>레시피 순위</h2>${board.map((x, i) =>
+      `<div class="list-item"><span>${i + 1}. ${esc(x.name)}</span><span class="muted">${x.avg.toFixed(1)}★ · ${x.n}회</span></div>`).join("")}
+      <p class="muted">평가가 적은 레시피는 3.5점 쪽으로 보정해 순위를 매겨요.</p></div>` : ""}
+    ${state.history.map(h => `<div class="card">
+      <div class="row between"><b>${esc(h.beanName)}</b><span class="muted">${new Date(h.date).toLocaleDateString("ko-KR")}</span></div>
+      <div class="muted">${esc(h.built.name)} · ${h.built.mode === "iced" ? "아이스" : "핫"} · ${h.built.temp_c}° · ${h.built.grind_clicks}클릭${h.actualTime_s ? ` · ${mmss(h.actualTime_s)}` : ""}</div>
+      ${h.rating ? `<div>${"★".repeat(h.rating.stars)}<span class="muted">${"★".repeat(5 - h.rating.stars)}</span> ${esc(h.rating.memo)}</div>
+        ${h.learned ? `<div class="muted">→ ${esc(h.learned)}</div>` : ""}`
+        : `<button class="btn small" data-rate="${h.id}">평가하기</button>`}
+    </div>`).join("") || '<p class="muted">아직 기록이 없어요.</p>'}`;
+  view.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => renderRate(b.dataset.rate));
+}
+
+// ---------- 설정 ----------
+function renderSettings() {
+  title.textContent = "설정";
+  const s = state.settings;
+  const counts = library.recipes.reduce((a, r) => (a[r.status] = (a[r.status] || 0) + 1, a), {});
+  view.innerHTML = `<div class="card"><h2>그라인더 · 더 매버릭 2.0</h2>
+      <div class="field"><label>1클릭당 µm (기본 4.545 = 220클릭/1000µm)</label>
+      <input type="number" step="0.001" inputmode="decimal" id="um" value="${s.umPerClick}"></div>
+      <button class="btn small" id="saveUm">저장</button></div>
+    <div class="card"><h2>레시피 라이브러리</h2>
+      <div class="muted">${library.recipes.length}개 · 기본 ${counts.seed || 0} · 검증 ${counts.active || 0} · 후보 ${counts.candidate || 0}${library.generatedAt ? `<br>갱신 ${new Date(library.generatedAt).toLocaleString("ko-KR")}` : ""}</div>
+      <button class="btn" id="refresh">지금 새로 받기</button></div>
+    <div class="card"><h2>백업</h2>
+      <p class="muted">원두·기록·학습값은 이 폰에만 저장돼요. 가끔 내보내 두세요.</p>
+      <button class="btn ghost" id="export">내보내기 (JSON)</button>
+      <label class="btn ghost" style="text-align:center">가져오기<input type="file" id="import" accept="application/json" hidden></label>
+    </div>`;
+  document.getElementById("saveUm").onclick = () => {
+    const n = Number(document.getElementById("um").value);
+    if (!(n > 0)) return alert("숫자를 입력해주세요");
+    s.umPerClick = n; save(); alert("저장했어요");
+  };
+  document.getElementById("refresh").onclick = async () => { await loadLibrary(true); renderSettings(); };
+  document.getElementById("export").onclick = async () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const file = new File([blob], `coffee-backup-${today()}.json`, { type: "application/json" });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch {} }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  };
+  document.getElementById("import").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!Array.isArray(data.beans) || !Array.isArray(data.history)) throw new Error("형식이 달라요");
+      if (!confirm("현재 데이터를 백업 파일로 바꿀까요?")) return;
+      state = { ...defaultState(), ...data }; save(); alert("가져왔어요"); renderSettings();
+    } catch (err) { alert("가져오기 실패: " + err.message); }
+  };
+}
+
+// ---------- 시작 ----------
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+await loadLibrary();
+if (!library.equipment.drippers[state.lastCond.dripper]) state.lastCond.dripper = Object.keys(library.equipment.drippers)[0];
+renderToday();
