@@ -80,3 +80,8 @@ assert.ok(rec.state.history[0].rating);
 assert.equal(st.history[0].rating, undefined, "원본 state 불변");
 
 console.log("all engine tests passed");
+import { beanProfile } from "../app/engine.js";
+assert.deepEqual(beanProfile({ roast: 3, type: "blend" }), { acidity: 2, sweetness: 4, body: 4 });
+assert.deepEqual(beanProfile({ roast: 3, type: "blend", acidity: 5 }), { acidity: 5, sweetness: 4, body: 4 });
+assert.deepEqual(beanProfile({ roast: 3 }), { acidity: 3, sweetness: 4, body: 3 });
+console.log("blend profile tests passed");

@@ -356,7 +356,7 @@ function renderBeans() {
     ${state.beans.map(b => {
       const age = daysSince(b.roastDate);
       return `<div class="card list-item" data-id="${b.id}">
-        <div><b>${esc(b.name)}</b><div class="muted">${ROAST_LABEL[b.roast]}${age !== null ? ` · ${age}일차` : ""}${b.remaining_g !== "" && b.remaining_g != null ? ` · 남은 양 ${b.remaining_g}g` : ""}</div></div>
+        <div><b>${esc(b.name)}</b> ${b.type === "blend" ? '<span class="pill">블렌드</span>' : ""}<div class="muted">${ROAST_LABEL[b.roast]}${age !== null ? ` · ${age}일차` : ""}${b.remaining_g !== "" && b.remaining_g != null ? ` · 남은 양 ${b.remaining_g}g` : ""}</div></div>
         <button class="btn small ghost" data-edit="${b.id}">수정</button></div>`;
     }).join("") || '<p class="muted">등록된 원두가 없어요.</p>'}`;
   document.getElementById("addBean").onclick = () => editBean();
@@ -364,7 +364,7 @@ function renderBeans() {
 }
 
 function editBean(id) {
-  const bean = state.beans.find(b => b.id === id) || { id: uid(), name: "", roast: 3, roastDate: today(), remaining_g: "", origin: "", roaster: "", process: "", acidity: null, sweetness: null, body: null, notes: "" };
+  const bean = state.beans.find(b => b.id === id) || { id: uid(), type: "single", name: "", roast: 3, roastDate: today(), remaining_g: "", origin: "", roaster: "", process: "", acidity: null, sweetness: null, body: null, notes: "" };
   const isNew = !state.beans.some(b => b.id === bean.id);
   title.textContent = isNew ? "원두 추가" : "원두 수정";
   const slider = (k, l) => `<div class="field"><label>${l} <span id="${k}Lbl">${bean[k] ?? "자동"}</span></label>
@@ -379,13 +379,14 @@ function editBean(id) {
     <div class="muted" id="scanStatus" style="margin-top:8px">${state.settings.aiKey ? "AI 인식 사용 중" : "폰 안에서 글자를 읽어요 (무료). 설정에서 AI 인식을 켜면 더 정확해요."}</div>
   </div>
   <div class="card">
-    <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프"></div>
+    <h3>종류</h3>${seg("type", [["single", "싱글 오리진"], ["blend", "블렌드"]], bean.type || "single")}
+    <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프 / 하우스 블렌드"></div>
     <h3>배전도 *</h3>${seg("roast", Object.entries(ROAST_LABEL).map(([k, v]) => [k, v.replace("미디엄 ", "M.")]), bean.roast)}
     <div class="field"><label>로스팅일 *</label><input type="date" id="roastDate" value="${esc(bean.roastDate)}"></div>
     <div class="field"><label>남은 양 (g) — 비우면 차감 안 함</label><input type="number" inputmode="numeric" id="remaining_g" value="${esc(bean.remaining_g)}"></div>
     <h3>선택 입력</h3>
     <div class="field"><label>로스터</label><input id="roaster" value="${esc(bean.roaster)}"></div>
-    <div class="field"><label>원산지</label><input id="origin" value="${esc(bean.origin)}"></div>
+    <div class="field"><label id="originLbl">${bean.type === "blend" ? "구성 (국가·비율)" : "원산지"}</label><input id="origin" value="${esc(bean.origin)}" placeholder="${bean.type === "blend" ? "예: 브라질 60%, 에티오피아 40%" : "예: 에티오피아"}"></div>
     <h3>가공 방식</h3>${seg("process", [["washed", "워시드"], ["natural", "내추럴"], ["honey", "허니"], ["other", "기타"]], bean.process)}
     <p class="muted">맛 슬라이더를 0에 두면 배전도 기본값을 써요.</p>
     ${slider("acidity", "산미")}${slider("sweetness", "단맛")}${slider("body", "바디")}
@@ -393,7 +394,12 @@ function editBean(id) {
     <button class="btn" id="saveBean">저장</button>
     ${isNew ? "" : '<button class="btn danger" id="delBean">삭제</button>'}
     <button class="btn ghost" id="cancel">취소</button></div>`;
-  bindSeg(view, (k, v) => { bean[k] = k === "roast" ? Number(v) : v; });
+  bindSeg(view, (k, v) => { bean[k] = k === "roast" ? Number(v) : v; if (k === "type") paintType(); });
+  function paintType() {
+    const blend = bean.type === "blend";
+    document.getElementById("originLbl").textContent = blend ? "구성 (국가·비율)" : "원산지";
+    document.getElementById("origin").placeholder = blend ? "예: 브라질 60%, 에티오피아 40%" : "예: 에티오피아";
+  }
   for (const k of ["acidity", "sweetness", "body"]) {
     const el = document.getElementById(k);
     el.oninput = () => { document.getElementById(k + "Lbl").textContent = el.value === "0" ? "자동" : el.value; };
@@ -420,7 +426,7 @@ function editBean(id) {
 
 // ---------- 사진으로 원두 입력 ----------
 const MAX_PHOTOS = 3;
-const FIELD_LABEL = { name: "이름", roast: "배전도", roastDate: "로스팅일", remaining_g: "용량", roaster: "로스터",
+const FIELD_LABEL = { type: "싱글/블렌드", name: "이름", roast: "배전도", roastDate: "로스팅일", remaining_g: "용량", roaster: "로스터",
   origin: "원산지", process: "가공 방식", notes: "향미 노트", acidity: "산미", sweetness: "단맛", body: "바디" };
 
 function bindPhotoScan(bean) {
@@ -458,7 +464,7 @@ function bindPhotoScan(bean) {
       const found = applyBeanFields(bean, res.fields);
       const missing = ["name", "roast", "roastDate"].filter(k => !found.includes(k));
       status.innerHTML = found.length
-        ? `<span style="color:var(--accent2)">✓ ${res.method === "ai" ? "AI로" : "글자 인식으로"} ${found.map(k => FIELD_LABEL[k]).join(", ")} 항목을 채웠어요.</span>
+        ? `<span style="color:var(--accent2)">${res.fields.type === "blend" ? "🔀 블렌드로 인식했어요. " : res.fields.type === "single" ? "📍 싱글 오리진으로 인식했어요. " : ""}✓ ${res.method === "ai" ? "AI로" : "글자 인식으로"} ${found.map(k => FIELD_LABEL[k]).join(", ")} 항목을 채웠어요.</span>
            ${missing.length ? `<br>${missing.map(k => FIELD_LABEL[k]).join(", ")}은(는) 못 찾았어요. 직접 입력해주세요.` : ""}
            <br>확인 후 저장을 눌러주세요.`
         : "글자를 거의 못 읽었어요. 라벨이 정면으로 크게 나오게 다시 찍어보세요.";
@@ -481,11 +487,15 @@ function applyBeanFields(bean, f) {
     el.value = v; el.classList.add("filled"); found.push(id);
   };
   for (const k of ["name", "roastDate", "remaining_g", "roaster", "origin", "notes"]) if (f[k] != null && f[k] !== "") setInput(k, f[k]);
-  for (const k of ["roast", "process"]) {
+  for (const k of ["type", "roast", "process"]) {
     if (f[k] == null) continue;
     bean[k] = f[k];
     document.querySelectorAll(`[data-seg="${k}"] button`).forEach(b => b.classList.toggle("on", b.dataset.v === String(f[k])));
     found.push(k);
+  }
+  if (f.type) {
+    const blend = f.type === "blend";
+    document.getElementById("originLbl").textContent = blend ? "구성 (국가·비율)" : "원산지";
   }
   for (const k of ["acidity", "sweetness", "body"]) {
     if (f[k] == null) continue;

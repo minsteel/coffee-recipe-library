@@ -104,3 +104,26 @@ assert.equal(translateNotes("레몬, lemon, 꿀"), "레몬, 꿀");
 assert.equal(translateOrigin("Ethiopia"), "에티오피아");
 assert.equal(translateOrigin("Narnia"), "Narnia");
 console.log("translate tests passed");
+import { detectBlend } from "../app/beanParse.js";
+const d0 = new Date("2026-11-29T12:00:00");
+let b = parseBeanText("MOMOS HOUSE BLEND\nBrazil 60% / Ethiopia 40%\nMedium-Dark\nNotes: milk chocolate, nutty", d0);
+assert.equal(b.type, "blend"); assert.equal(b.name, "하우스 블렌드"); assert.equal(b.origin, "브라질 60%, 에티오피아 40%"); assert.equal(b.roast, 4);
+b = parseBeanText("블렌드\n브라질 산토스 50%, 콜롬비아 30%, 에티오피아 20%", d0);
+assert.equal(b.type, "blend"); assert.equal(b.name, "블렌드 (브라질·콜롬비아·에티오피아)");
+assert.equal(b.origin, "브라질 50%, 콜롬비아 30%, 에티오피아 20%");
+b = parseBeanText("ESPRESSO BLEND\nColombia, Guatemala", d0);
+assert.equal(b.name, "에스프레소 블렌드"); assert.equal(b.origin, "콜롬비아, 과테말라");
+b = parseBeanText("40% 에티오피아 + 60% 브라질", d0);
+assert.equal(b.type, "blend", "비율이 2개 이상이면 블렌드 표기 없어도 블렌드"); assert.equal(b.origin, "브라질 60%, 에티오피아 40%");
+b = parseBeanText("오늘의 블렌드 '선데이'\n과테말라 · 에티오피아 · 브라질", d0);
+assert.equal(b.type, "blend"); assert.equal(b.name, "오늘의 블렌드 '선데이'");
+// 싱글은 그대로
+b = parseBeanText("Ethiopia Yirgacheffe\nPacked in Panama", d0);
+assert.equal(b.type, "single"); assert.equal(b.name, "에티오피아 예가체프");
+assert.equal(parseBeanText("Kenya Nyeri", d0).type, "single");
+assert.equal(detectBlend("Colombia Huila"), null);
+// 여러 장: 앞면 이름 + 뒷면 구성
+const mg = mergeParsed([parseBeanText("SUNDAY BLEND", d0), parseBeanText("Brazil 70% Kenya 30%", d0)]);
+assert.equal(mg.type, "blend"); assert.equal(mg.name, "SUNDAY 블렌드");
+assert.equal(translateOrigin("Brazil 60%, Ethiopia 40%"), "브라질 60%, 에티오피아 40%");
+console.log("blend tests passed");

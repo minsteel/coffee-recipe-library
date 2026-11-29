@@ -41,7 +41,9 @@ export function beanDefaults(roast) {
 }
 
 export function beanProfile(bean) {
-  const d = beanDefaults(bean.roast);
+  let d = beanDefaults(bean.roast);
+  // 블렌드는 보통 균형·바디 위주로 설계됨 → 기본값에서 산미 -1, 바디 +1 (직접 입력한 값이 있으면 그 값 우선)
+  if (bean.type === "blend") d = { acidity: Math.max(1, d.acidity - 1), sweetness: d.sweetness, body: Math.min(5, d.body + 1) };
   return {
     acidity: bean.acidity ?? d.acidity,
     sweetness: bean.sweetness ?? d.sweetness,

@@ -148,6 +148,54 @@ export function parseRoastDate(text, today = new Date()) {
   return plausible.map(d => d.iso).sort().at(-1);
 }
 
+// ---------- 블렌드 판별 ----------
+const BLEND_WORD = /블렌드|블랜드|blend|mezcla|blend[ae]|ブレンド|배합|하우스\s*커피|house\s*coffee/i;
+const BLEND_NAMES = [
+  [/house\s*blend/i, "하우스 블렌드"], [/espresso\s*blend/i, "에스프레소 블렌드"], [/signature\s*blend/i, "시그니처 블렌드"],
+  [/seasonal\s*blend/i, "시즌 블렌드"], [/breakfast\s*blend/i, "브렉퍼스트 블렌드"], [/decaf\s*blend/i, "디카페인 블렌드"],
+  [/dark\s*blend/i, "다크 블렌드"], [/morning\s*blend/i, "모닝 블렌드"], [/ブレンド/, "블렌드"], [/mezcla/i, "블렌드"],
+];
+
+// 국가별 등장 위치와 근처의 % (예: "브라질 60%", "40% Ethiopia")
+function findComponents(text) {
+  const comps = [];
+  // "60% 브라질" (비율이 앞) / "브라질 60%" (비율이 뒤) 중 어느 형식인지: 첫 %가 첫 국가보다 앞이면 '앞' 형식
+  const firstPct = text.search(/\d{1,3}\s*%/);
+  const firstOrigin = Math.min(...ORIGINS.map(([, re]) => text.search(re)).filter(i => i >= 0), Infinity);
+  const pctFirst = firstPct >= 0 && firstPct < firstOrigin;
+  for (const [ko, re] of ORIGINS) {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    const m = g.exec(text);
+    if (!m) continue;
+    const around = text.slice(Math.max(0, m.index - 8), m.index + m[0].length + 14);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 14).match(/^[^\n\d%]{0,8}?(\d{1,3})\s*%/);
+    const before = text.slice(Math.max(0, m.index - 8), m.index).match(/(\d{1,3})\s*%[^\n\d%]{0,3}$/);
+    const pct = Number(((pctFirst ? before : after) || [])[1]) || null;
+    comps.push({ origin: ko, pct: pct && pct <= 100 ? pct : null, index: m.index, around });
+  }
+  return comps.sort((a, b) => (b.pct || 0) - (a.pct || 0) || a.index - b.index);
+}
+
+export function detectBlend(text) {
+  const comps = findComponents(text);
+  const hasWord = BLEND_WORD.test(text);
+  const hasPct = comps.filter(c => c.pct).length >= 2;
+  if (!hasWord && comps.length < 2) return null;
+  if (!hasWord && !hasPct && comps.length < 3) {
+    // 국가 2개만 보이고 블렌드 표시도 비율도 없으면 싱글(예: 원산지+수입국 표기)로 본다
+    return null;
+  }
+  let name = null;
+  for (const [re, ko] of BLEND_NAMES) if (re.test(text)) { name = ko; break; }
+  if (!name) {
+    const line = text.split(/\n/).map(l => l.trim()).find(l => BLEND_WORD.test(l) && l.length <= 30);
+    if (line) name = line.replace(/\bblend\b/i, "블렌드").replace(/블랜드/, "블렌드");
+    if (name && /^(블렌드|blend|mezcla|ブレンド)$/i.test(name.trim())) name = null;
+  }
+  if (!name) name = `블렌드 (${comps.slice(0, 3).map(c => c.origin).join("·")})`;
+  return { name, components: comps.map(({ origin, pct }) => ({ origin, pct })) };
+}
+
 function firstMatch(text, table) {
   for (const [v, re] of table) if (re.test(text)) return v;
   return null;
@@ -156,12 +204,20 @@ function firstMatch(text, table) {
 export function parseBeanText(raw, today = new Date()) {
   const text = (raw || "").replace(/[|_~`]/g, " ").replace(/[ \t]+/g, " ");
   const out = {};
-  const origin = firstMatch(text, ORIGINS);
-  const region = firstMatch(text, REGIONS);
-  if (origin) out.origin = origin;
-  const variety = firstMatch(text, VARIETIES);
-  if (variety) out.variety = variety;
-  if (origin || region || variety) out.name = [origin, region, variety].filter(Boolean).join(" ");
+  const blend = detectBlend(text);
+  if (blend) {
+    out.type = "blend";
+    out.name = blend.name;
+    if (blend.components.length) out.origin = blend.components.map(c => c.pct ? `${c.origin} ${c.pct}%` : c.origin).join(", ");
+  } else {
+    const origin = firstMatch(text, ORIGINS);
+    const region = firstMatch(text, REGIONS);
+    const variety = firstMatch(text, VARIETIES);
+    if (origin) out.origin = origin;
+    if (variety) out.variety = variety;
+    if (origin || region || variety) out.name = [origin, region, variety].filter(Boolean).join(" ");
+    if (origin) out.type = "single";
+  }
   const roast = firstMatch(text.replace(/다크\s*(초콜[릿렛]|체리|베리|과일)|dark\s*(choc|cherr|berr|fruit|rum)\w*|(light|medium|full|heavy)[\s-]*(body|bodied)|(라이트|미디엄|풀)\s*바디|cinnamon\s*(spice|note)/gi, " "), ROASTS);
   if (roast) out.roast = roast;
   // '가공/Process' 줄이 있으면 그 줄을 우선 (컵노트의 Honey를 허니 가공으로 오인하지 않게)
@@ -200,6 +256,8 @@ export function mergeParsed(list) {
     }
   }
   if (notes.size) out.notes = [...notes].slice(0, 6).join(", ");
+  const blend = list.find(p => p.type === "blend");
+  if (blend) { out.type = "blend"; out.name = blend.name; if (blend.origin) out.origin = blend.origin; delete out.variety; }
   return out;
 }
 
@@ -214,6 +272,11 @@ export function translateNotes(str) {
 }
 export function translateOrigin(str) {
   if (!str) return str;
-  const hit = ORIGINS.find(([, re]) => re.test(str));
-  return hit ? hit[0] : str;
+  // 블렌드: "Brazil 60%, Ethiopia 40%" → "브라질 60%, 에티오피아 40%"
+  return str.split(/\s*[,/+&·]\s*/).filter(Boolean).map(tok => {
+    const hit = ORIGINS.find(([, re]) => re.test(tok));
+    if (!hit) return tok;
+    const pct = tok.match(/(\d{1,3})\s*%/);
+    return pct ? `${hit[0]} ${pct[1]}%` : hit[0];
+  }).join(", ");
 }

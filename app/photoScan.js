@@ -1,6 +1,6 @@
 // 원두 봉투 사진 → 원두 정보
 // 기본: 폰 안에서 글자 인식(Tesseract, 무료). 설정에 Claude API 키가 있으면 AI 인식을 먼저 쓰고 실패 시 기본으로.
-import { parseBeanText, mergeParsed } from "./beanParse.js";
+import { parseBeanText } from "./beanParse.js";
 
 const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 export const AI_MODEL = "claude-haiku-5-5";
@@ -76,15 +76,17 @@ export async function ocrScan(files, onProgress = () => {}) {
   } finally {
     await worker.terminate();
   }
-  const fields = mergeParsed(texts.map(t => parseBeanText(t)));
+  // 여러 장의 글자를 합쳐서 한 번에 해석 (앞면의 블렌드 이름 + 뒷면의 구성비 등)
+  const fields = parseBeanText(texts.join("\n"));
   return { fields, method: "ocr", rawText: texts.join("\n---\n") };
 }
 
 const AI_PROMPT = today => `이 사진들은 같은 원두 봉투(앞·뒤·라벨)입니다. 사진에 실제로 보이는 정보만 읽어서 JSON 하나로만 답하세요. 설명 문장은 쓰지 마세요.
 오늘 날짜: ${today}
 {
- "name": "원두 이름 (예: 에티오피아 예가체프 코체레). 한국어 우선",
- "origin": "생산 국가 (한국어)",
+ "type": "single(한 나라·한 농장/지역) | blend(여러 원산지를 섞음) 중 하나. 블렌드 표기, 여러 국가, 구성비(%)가 보이면 blend",
+ "name": "원두 이름. 싱글은 '국가 지역 (농장/품종)' 예: 에티오피아 예가체프 코체레. 블렌드는 라벨에 적힌 블렌드 이름 예: 하우스 블렌드",
+ "origin": "싱글은 생산 국가. 블렌드는 구성 국가와 비율 예: 브라질 60%, 에티오피아 40% (비율이 없으면 국가만)",
  "roaster": "로스터리 이름",
  "process": "washed | natural | honey | other 중 하나",
  "roast": "배전도 1(라이트)~5(다크) 숫자",
@@ -142,6 +144,7 @@ function cleanAi(j) {
   const out = {};
   const str = v => (typeof v === "string" && v.trim() && v.trim().toLowerCase() !== "null" ? v.trim() : null);
   const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n) : null; };
+  if (j.type === "single" || j.type === "blend") out.type = j.type;
   if (str(j.name)) out.name = str(j.name);
   if (str(j.origin)) out.origin = str(j.origin);
   if (str(j.roaster)) out.roaster = str(j.roaster);
