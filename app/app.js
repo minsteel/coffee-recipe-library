@@ -369,6 +369,15 @@ function editBean(id) {
   const slider = (k, l) => `<div class="field"><label>${l} <span id="${k}Lbl">${bean[k] ?? "자동"}</span></label>
     <input type="range" min="0" max="5" step="1" id="${k}" value="${bean[k] ?? 0}"></div>`;
   view.innerHTML = `<div class="card">
+    <h2>📷 사진으로 입력</h2>
+    <p class="muted">원두 봉투 앞·뒤·라벨을 최대 3장까지. 한 장만 있어도 돼요.</p>
+    <div class="photos" id="photos"></div>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <div class="row"><button class="btn ghost" id="addPhoto">사진 찍기 / 선택</button>
+      <button class="btn" id="scan" disabled>정보 읽기</button></div>
+    <div class="muted" id="scanStatus" style="margin-top:8px">${state.settings.aiKey ? "AI 인식 사용 중" : "폰 안에서 글자를 읽어요 (무료). 설정에서 AI 인식을 켜면 더 정확해요."}</div>
+  </div>
+  <div class="card">
     <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프"></div>
     <h3>배전도 *</h3>${seg("roast", Object.entries(ROAST_LABEL).map(([k, v]) => [k, v.replace("미디엄 ", "M.")]), bean.roast)}
     <div class="field"><label>로스팅일 *</label><input type="date" id="roastDate" value="${esc(bean.roastDate)}"></div>
@@ -389,6 +398,7 @@ function editBean(id) {
     el.oninput = () => { document.getElementById(k + "Lbl").textContent = el.value === "0" ? "자동" : el.value; };
   }
   document.getElementById("cancel").onclick = renderBeans;
+  bindPhotoScan(bean);
   document.getElementById("saveBean").onclick = () => {
     const v = k => document.getElementById(k).value.trim();
     bean.name = v("name");
@@ -405,6 +415,84 @@ function editBean(id) {
     if (!confirm(`'${bean.name}'을(를) 삭제할까요?`)) return;
     state.beans = state.beans.filter(b => b.id !== bean.id); save(); renderBeans();
   };
+}
+
+// ---------- 사진으로 원두 입력 ----------
+const MAX_PHOTOS = 3;
+const FIELD_LABEL = { name: "이름", roast: "배전도", roastDate: "로스팅일", remaining_g: "용량", roaster: "로스터",
+  origin: "원산지", process: "가공 방식", notes: "향미 노트", acidity: "산미", sweetness: "단맛", body: "바디" };
+
+function bindPhotoScan(bean) {
+  const photos = [];
+  const input = document.getElementById("photoInput");
+  const box = document.getElementById("photos");
+  const scanBtn = document.getElementById("scan");
+  const addBtn = document.getElementById("addPhoto");
+  const status = document.getElementById("scanStatus");
+  const paint = () => {
+    box.innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p.url}" alt=""><button data-rm="${i}">✕</button></div>`).join("");
+    scanBtn.disabled = !photos.length;
+    addBtn.disabled = photos.length >= MAX_PHOTOS;
+    addBtn.textContent = photos.length ? `사진 추가 (${photos.length}/${MAX_PHOTOS})` : "사진 찍기 / 선택";
+  };
+  addBtn.onclick = () => input.click();
+  input.onchange = () => {
+    const room = MAX_PHOTOS - photos.length;
+    const picked = [...input.files];
+    picked.slice(0, room).forEach(f => photos.push({ file: f, url: URL.createObjectURL(f) }));
+    if (picked.length > room) status.textContent = `사진은 최대 ${MAX_PHOTOS}장까지예요. 앞의 ${room}장만 넣었어요.`;
+    input.value = "";
+    paint();
+  };
+  box.onclick = e => {
+    const b = e.target.closest("[data-rm]"); if (!b) return;
+    const [p] = photos.splice(Number(b.dataset.rm), 1);
+    URL.revokeObjectURL(p.url); paint();
+  };
+  scanBtn.onclick = async () => {
+    scanBtn.disabled = addBtn.disabled = true;
+    try {
+      const { scanBean } = await import("./photoScan.js");
+      const res = await scanBean(photos.map(p => p.file), state.settings, msg => { status.textContent = msg; });
+      const found = applyBeanFields(bean, res.fields);
+      const missing = ["name", "roast", "roastDate"].filter(k => !found.includes(k));
+      status.innerHTML = found.length
+        ? `<span style="color:var(--accent2)">✓ ${res.method === "ai" ? "AI로" : "글자 인식으로"} ${found.map(k => FIELD_LABEL[k]).join(", ")} 항목을 채웠어요.</span>
+           ${missing.length ? `<br>${missing.map(k => FIELD_LABEL[k]).join(", ")}은(는) 못 찾았어요. 직접 입력해주세요.` : ""}
+           <br>확인 후 저장을 눌러주세요.`
+        : "글자를 거의 못 읽었어요. 라벨이 정면으로 크게 나오게 다시 찍어보세요.";
+      if (res.rawText) status.innerHTML += `<details style="margin-top:6px"><summary>읽은 글자 보기</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(res.rawText)}</pre></details>`;
+    } catch (e) {
+      status.textContent = "인식 실패: " + e.message;
+    } finally {
+      paint();
+    }
+  };
+  paint();
+}
+
+// 인식 결과를 폼에 반영하고, 채운 항목 목록을 돌려줌
+function applyBeanFields(bean, f) {
+  const found = [];
+  const setInput = (id, v) => {
+    const el = document.getElementById(id);
+    el.value = v; el.classList.add("filled"); found.push(id);
+  };
+  for (const k of ["name", "roastDate", "remaining_g", "roaster", "origin", "notes"]) if (f[k] != null && f[k] !== "") setInput(k, f[k]);
+  for (const k of ["roast", "process"]) {
+    if (f[k] == null) continue;
+    bean[k] = f[k];
+    document.querySelectorAll(`[data-seg="${k}"] button`).forEach(b => b.classList.toggle("on", b.dataset.v === String(f[k])));
+    found.push(k);
+  }
+  for (const k of ["acidity", "sweetness", "body"]) {
+    if (f[k] == null) continue;
+    const el = document.getElementById(k);
+    el.value = f[k];
+    document.getElementById(k + "Lbl").textContent = f[k];
+    found.push(k);
+  }
+  return found;
 }
 
 // ---------- 기록 ----------
@@ -436,6 +524,13 @@ function renderSettings() {
     <div class="card"><h2>레시피 라이브러리</h2>
       <div class="muted">${library.recipes.length}개 · 기본 ${counts.seed || 0} · 검증 ${counts.active || 0} · 후보 ${counts.candidate || 0}${library.generatedAt ? `<br>갱신 ${new Date(library.generatedAt).toLocaleString("ko-KR")}` : ""}</div>
       <button class="btn" id="refresh">지금 새로 받기</button></div>
+    <div class="card"><h2>AI 사진 인식 (선택)</h2>
+      <p class="muted">원두 사진을 더 정확하게 읽어요. Anthropic API 키가 필요하고 사용한 만큼 요금이 나가요.
+      키는 이 폰에만 저장되고 사진은 인식할 때만 Anthropic으로 전송돼요. 비워두면 무료 글자 인식을 써요.</p>
+      <div class="field"><label>API 키 ${s.aiKey ? "(저장됨)" : ""}</label>
+      <input type="password" id="aiKey" placeholder="sk-ant-..." value="" autocomplete="off"></div>
+      <div class="row"><button class="btn small" id="saveKey">저장</button>
+      ${s.aiKey ? '<button class="btn small danger" id="delKey">키 삭제</button>' : ""}</div></div>
     <div class="card"><h2>백업</h2>
       <p class="muted">원두·기록·학습값은 이 폰에만 저장돼요. 내보낸 파일은 '파일 앱 → iCloud Drive'에 저장해두세요.</p>
       <div class="muted">마지막 백업: ${s.lastBackupAt ? new Date(s.lastBackupAt).toLocaleString("ko-KR") : "없음"}</div>
@@ -447,7 +542,14 @@ function renderSettings() {
     if (!(n > 0)) return alert("숫자를 입력해주세요");
     s.umPerClick = n; save(); alert("저장했어요");
   };
-  document.getElementById("refresh").onclick = async () => { await loadLibrary(true); renderSettings(); };
+  document.getElementById("saveKey").onclick = () => {
+    const k = document.getElementById("aiKey").value.trim();
+    if (!k.startsWith("sk-ant-")) return alert("sk-ant- 로 시작하는 키를 넣어주세요");
+    s.aiKey = k; save(); renderSettings();
+  };
+  const del = document.getElementById("delKey");
+  if (del) del.onclick = () => { delete s.aiKey; save(); renderSettings(); };
+  document.getElementById("refresh").onclick =async () => { await loadLibrary(true); renderSettings(); };
   document.getElementById("export").onclick = async () => { if (await doBackup()) renderSettings(); };
   document.getElementById("import").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -455,7 +557,10 @@ function renderSettings() {
       const data = JSON.parse(await f.text());
       if (!Array.isArray(data.beans) || !Array.isArray(data.history)) throw new Error("형식이 달라요");
       if (!confirm("현재 데이터를 백업 파일로 바꿀까요?")) return;
-      state = { ...defaultState(), ...data }; save(); alert("가져왔어요"); renderSettings();
+      const keepKey = state.settings.aiKey;
+      state = { ...defaultState(), ...data };
+      if (keepKey) state.settings.aiKey = keepKey;
+      save(); alert("가져왔어요"); renderSettings();
     } catch (err) { alert("가져오기 실패: " + err.message); }
   };
 }
@@ -464,7 +569,8 @@ function renderSettings() {
 const BACKUP_EVERY_DAYS = 7;
 // 성공하면 true. 공유 시트에서 취소하면 false
 async function doBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const { aiKey, ...safeSettings } = state.settings; // API 키는 백업 파일에 넣지 않음
+  const blob = new Blob([JSON.stringify({ ...state, settings: safeSettings }, null, 2)], { type: "application/json" });
   const file = new File([blob], `coffee-backup-${today()}.json`, { type: "application/json" });
   let ok = false;
   if (navigator.canShare?.({ files: [file] })) {

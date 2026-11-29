@@ -54,3 +54,11 @@ input[type=range] { padding: 0; accent-color: var(--accent); }
 .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .notice { background: #2f3d31; color: #cfe6d2; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 14px; }
 .warn { background: #43261f; color: #f4c7bd; }
+.photos { display: flex; gap: 8px; margin: 8px 0; }
+.ph { position: relative; width: 31%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: #1f1814; }
+.ph img { width: 100%; height: 100%; object-fit: cover; }
+.ph button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.65); color: #fff; font-size: 13px; }
+.btn:disabled { opacity: .4; }
+input.filled { border-color: var(--accent2); }
+details summary { color: var(--muted); font-size: 13px; }
