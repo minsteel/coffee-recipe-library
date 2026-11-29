@@ -80,7 +80,7 @@ function renderToday() {
     document.getElementById("goBeans").onclick = () => { setTab("beans"); editBean(); };
     return;
   }
-  view.innerHTML = `
+  view.innerHTML = `${backupBanner()}
   <div class="card">
     <h3>핫 / 아이스</h3>${seg("mode", [["hot", "🔥 핫"], ["iced", "🧊 아이스"]], c.mode)}
     <h3>오늘 맛 방향</h3>
@@ -97,6 +97,7 @@ function renderToday() {
   const t = document.getElementById("taste");
   t.oninput = () => { state.lastCond.taste = Number(t.value); document.getElementById("tasteLbl").textContent = TASTE_LABEL[t.value]; save(); };
   document.getElementById("recommend").onclick = recommend;
+  bindBackupBanner();
 }
 
 function recommend() {
@@ -161,6 +162,59 @@ function statsGrid(b) {
   <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}</div>`;
 }
 
+// ---------- 알림음 ----------
+// iOS는 사용자 터치 안에서 오디오를 깨워야 소리가 나므로 시작 버튼에서 unlock
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    beep([{ f: 440, d: 0.01, v: 0.001 }]); // 무음에 가까운 재생으로 깨우기
+  } catch {}
+}
+function beep(notes) {
+  if (!audioCtx || state.settings.sound === false) return;
+  let at = audioCtx.currentTime + 0.02;
+  for (const { f, d, v = 0.35, gap = 0.08 } of notes) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(v, at + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + d);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(at); osc.stop(at + d + 0.02);
+    at += d + gap;
+  }
+}
+const SOUNDS = {
+  pre: [{ f: 660, d: 0.12 }],                                  // 5초 전: 짧게 한 번
+  pour: [{ f: 880, d: 0.18 }, { f: 880, d: 0.35 }],            // 붓기: 두 번
+  done: [{ f: 988, d: 0.2 }, { f: 784, d: 0.2 }, { f: 659, d: 0.45 }], // 완료 목표
+};
+// 추출 레시피 → 시간순 알림 목록
+function alertSchedule(built) {
+  const ev = [];
+  built.pours.forEach((p, k) => {
+    if (k > 0 && p.t_s >= 5) ev.push({ t: p.t_s - 5, kind: "pre" });
+    ev.push({ t: p.t_s, kind: "pour" });
+  });
+  ev.push({ t: built.targetTime_s, kind: "done" });
+  return ev.sort((a, b) => a.t - b.t);
+}
+let alerts = [], alertIdx = 0;
+function resetAlerts(sec = 0) {
+  alerts = alertSchedule(session.active.built);
+  alertIdx = alerts.findIndex(e => e.t >= sec);
+  if (alertIdx < 0) alertIdx = alerts.length;
+}
+function checkAlerts(sec) {
+  let fired = null;
+  while (alertIdx < alerts.length && sec >= alerts[alertIdx].t) fired = alerts[alertIdx++];
+  if (fired) beep(SOUNDS[fired.kind]); // 여러 개가 겹치면 가장 최근 것 하나만
+}
+
 // ---------- 추출 / 타이머 ----------
 let timer = null, t0 = 0, elapsed = 0, wakeLock = null;
 function stopTimer() {
@@ -182,6 +236,8 @@ function startBrew(i) {
     <div class="timer" id="clock">0:00</div>
     <div class="next" id="next"></div>
     <div class="row"><button class="btn" id="startBtn">시작</button><button class="btn ghost" id="resetBtn">리셋</button></div>
+    <button class="btn ghost small" id="soundBtn" style="margin-top:8px"></button>
+    <span class="muted" style="margin-left:6px">5초 전 '띵', 부을 때 '띵띵'</span>
     <ul class="steps" id="steps">${b.pours.map((p, k) => `<li data-k="${k}">
       <span>${mmss(p.t_s)} · ${k === 0 ? "뜸" : `${k}차`} ${p.style === "center" ? "(중앙)" : p.style === "continuous" ? "(연속)" : ""}</span>
       <span>+${p.amount_g}g → <b>${p.cumulative_g}g</b></span></li>`).join("")}
@@ -189,13 +245,20 @@ function startBrew(i) {
     <button class="btn" id="doneBtn">추출 완료 · 평가하기</button>
   </div>`;
   const startBtn = document.getElementById("startBtn");
+  const soundBtn = document.getElementById("soundBtn");
+  const paintSound = () => { soundBtn.textContent = state.settings.sound === false ? "🔕 소리 꺼짐" : "🔔 소리 켜짐"; };
+  soundBtn.onclick = () => { state.settings.sound = state.settings.sound === false; save(); paintSound(); if (state.settings.sound) { unlockAudio(); beep(SOUNDS.pre); } };
+  paintSound();
+  resetAlerts(0);
   startBtn.onclick = async () => {
     if (timer) { elapsed += (performance.now() - t0) / 1000; stopTimer(); startBtn.textContent = "계속"; return; }
+    unlockAudio();
+    resetAlerts(elapsed);
     t0 = performance.now(); startBtn.textContent = "일시정지";
     try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
     tick();
   };
-  document.getElementById("resetBtn").onclick = () => { stopTimer(); elapsed = 0; startBtn.textContent = "시작"; paint(0); };
+  document.getElementById("resetBtn").onclick = () => { stopTimer(); elapsed = 0; startBtn.textContent = "시작"; resetAlerts(0); paint(0); };
   document.getElementById("doneBtn").onclick = () => {
     const secs = Math.round(elapsed + (timer ? (performance.now() - t0) / 1000 : 0));
     stopTimer();
@@ -205,7 +268,9 @@ function startBrew(i) {
 }
 
 function tick() {
-  paint(elapsed + (performance.now() - t0) / 1000);
+  const sec = elapsed + (performance.now() - t0) / 1000;
+  checkAlerts(sec);
+  paint(sec);
   timer = requestAnimationFrame(tick);
 }
 
@@ -372,7 +437,8 @@ function renderSettings() {
       <div class="muted">${library.recipes.length}개 · 기본 ${counts.seed || 0} · 검증 ${counts.active || 0} · 후보 ${counts.candidate || 0}${library.generatedAt ? `<br>갱신 ${new Date(library.generatedAt).toLocaleString("ko-KR")}` : ""}</div>
       <button class="btn" id="refresh">지금 새로 받기</button></div>
     <div class="card"><h2>백업</h2>
-      <p class="muted">원두·기록·학습값은 이 폰에만 저장돼요. 가끔 내보내 두세요.</p>
+      <p class="muted">원두·기록·학습값은 이 폰에만 저장돼요. 내보낸 파일은 '파일 앱 → iCloud Drive'에 저장해두세요.</p>
+      <div class="muted">마지막 백업: ${s.lastBackupAt ? new Date(s.lastBackupAt).toLocaleString("ko-KR") : "없음"}</div>
       <button class="btn ghost" id="export">내보내기 (JSON)</button>
       <label class="btn ghost" style="text-align:center">가져오기<input type="file" id="import" accept="application/json" hidden></label>
     </div>`;
@@ -382,12 +448,7 @@ function renderSettings() {
     s.umPerClick = n; save(); alert("저장했어요");
   };
   document.getElementById("refresh").onclick = async () => { await loadLibrary(true); renderSettings(); };
-  document.getElementById("export").onclick = async () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const file = new File([blob], `coffee-backup-${today()}.json`, { type: "application/json" });
-    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch {} }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-  };
+  document.getElementById("export").onclick = async () => { if (await doBackup()) renderSettings(); };
   document.getElementById("import").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
@@ -396,6 +457,58 @@ function renderSettings() {
       if (!confirm("현재 데이터를 백업 파일로 바꿀까요?")) return;
       state = { ...defaultState(), ...data }; save(); alert("가져왔어요"); renderSettings();
     } catch (err) { alert("가져오기 실패: " + err.message); }
+  };
+}
+
+// ---------- 백업 ----------
+const BACKUP_EVERY_DAYS = 7;
+// 성공하면 true. 공유 시트에서 취소하면 false
+async function doBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const file = new File([blob], `coffee-backup-${today()}.json`, { type: "application/json" });
+  let ok = false;
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); ok = true; }
+    catch (e) { if (e.name === "AbortError") return false; }
+  }
+  if (!ok) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    ok = true;
+  }
+  state.settings.lastBackupAt = new Date().toISOString();
+  state.settings.backupSnoozeUntil = null;
+  save();
+  return true;
+}
+
+function backupDue(now = Date.now()) {
+  const s = state.settings;
+  if (!state.beans.length && !state.history.length) return false;
+  if (s.backupSnoozeUntil && now < new Date(s.backupSnoozeUntil).getTime()) return false;
+  // 백업한 적 없으면: 첫 평가가 생긴 뒤부터 알림
+  if (!s.lastBackupAt) return state.history.some(h => h.rating);
+  const days = (now - new Date(s.lastBackupAt).getTime()) / 86400000;
+  const changedSince = state.history.some(h => h.date > s.lastBackupAt);
+  return days >= BACKUP_EVERY_DAYS && changedSince;
+}
+
+function backupBanner() {
+  if (!backupDue()) return "";
+  const last = state.settings.lastBackupAt;
+  return `<div class="notice" id="backupBanner">
+    💾 ${last ? `마지막 백업 후 ${Math.floor((Date.now() - new Date(last)) / 86400000)}일 지났어요.` : "아직 백업한 적이 없어요."}
+    폰에만 저장된 기록이라 한 번 내보내 두세요.
+    <div class="row" style="margin-top:8px"><button class="btn small" id="backupNow">지금 백업</button>
+    <button class="btn small ghost" id="backupLater">내일 다시</button></div></div>`;
+}
+function bindBackupBanner() {
+  const now = document.getElementById("backupNow");
+  if (!now) return;
+  now.onclick = async () => { if (await doBackup()) document.getElementById("backupBanner")?.remove(); };
+  document.getElementById("backupLater").onclick = () => {
+    state.settings.backupSnoozeUntil = new Date(Date.now() + 86400000).toISOString(); save();
+    document.getElementById("backupBanner")?.remove();
   };
 }
 
