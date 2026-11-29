@@ -1,0 +1,15 @@
+{
+  "drippers": {
+    "A27": {"name": "홀츠클로츠 A27", "shape": "cone", "material": "ceramic", "filter": "V60-01", "default": true},
+    "Kalita101": {"name": "칼리타 플라스틱 101", "shape": "trapezoid-3hole", "material": "plastic", "filter": "Kalita 101"}
+  },
+  "grinders": {
+    "Maverick2": {
+      "name": "홀츠클로츠 더 매버릭 2.0",
+      "unit": "click",
+      "um_per_click": 4.545,
+      "calibration": "220클릭 = 1000µm, 0클릭부터 선형 가정",
+      "default": true
+    }
+  }
+}

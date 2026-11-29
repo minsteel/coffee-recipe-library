@@ -1,0 +1,30 @@
+{
+  "id": "F3-clean-2pour",
+  "name": "클린 2푸어",
+  "family": "clean",
+  "status": "seed",
+  "version": 1,
+  "mode": "hot",
+  "summary": "블룸 후 한 번에 연속 푸어. 깔끔하고 밝은 산미, 바쁜 날용.",
+  "sources": [{"type": "seed", "title": "기본 설계값", "url": "", "author": "Claude"}],
+  "drippers": {
+    "A27": {"fit": "best", "grindClicksDelta": 0, "targetTimeDelta_s": 0},
+    "Kalita101": {"fit": "no"}
+  },
+  "roastRange": [1, 3],
+  "dose_g": 15,
+  "water_g": 240,
+  "ice_g": 0,
+  "temp_c_by_roast": {"1": 94, "2": 93, "3": 91},
+  "grind_um_by_roast": {"1": 680, "2": 700, "3": 725},
+  "pours": [
+    {"t_s": 0, "cumulative_g": 45, "style": "bloom", "note": "45초 뜸"},
+    {"t_s": 45, "cumulative_g": 240, "style": "continuous", "note": "원 그리며 끊지 않고 붓기, 끝나면 살짝 흔들기"}
+  ],
+  "levers": {
+    "tasteDirection": {"type": "tempOffset", "tempOffset_c": {"-2": 1, "-1": 0, "0": 0, "1": -1, "2": -2}},
+    "strength": {"type": "grindOffset", "grindClicksDelta": {"light": 5, "normal": 0, "strong": -5}}
+  },
+  "targetTime_s": 150,
+  "tags": ["산미", "깔끔", "빠름"]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "F1-46-method",
+  "name": "4:6 방식",
+  "family": "4:6",
+  "status": "seed",
+  "version": 1,
+  "mode": "hot",
+  "summary": "초반 40%로 산미↔단맛, 후반 60%로 농도를 조절. 맛 조절이 가장 정밀함.",
+  "sources": [
+    {"type": "web", "title": "Tetsu Kasuya 4:6 Method", "url": "https://honestcoffeeguide.com/brew-recipes/tetsu-kasuya-4-6-method/", "author": "Tetsu Kasuya (2016 World Brewers Cup)"}
+  ],
+  "drippers": {
+    "A27": {"fit": "best", "grindClicksDelta": 0, "targetTimeDelta_s": 0},
+    "Kalita101": {"fit": "ok", "grindClicksDelta": 11, "targetTimeDelta_s": 30}
+  },
+  "roastRange": [1, 5],
+  "dose_g": 15,
+  "water_g": 225,
+  "ice_g": 0,
+  "temp_c_by_roast": {"1": 93, "2": 91, "3": 88, "4": 86, "5": 83},
+  "grind_um_by_roast": {"1": 850, "2": 860, "3": 875, "4": 890, "5": 900},
+  "pours": [
+    {"t_s": 0, "cumulative_g": 45, "style": "spiral", "note": "1푸어 (맛 방향에 따라 변경)"},
+    {"t_s": 45, "cumulative_g": 90, "style": "spiral", "note": "2푸어"},
+    {"t_s": 90, "cumulative_g": 158, "style": "spiral", "note": "후반 1 (농도에 따라 변경)"},
+    {"t_s": 135, "cumulative_g": 225, "style": "spiral", "note": "후반 2"}
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "firstSplit",
+      "phaseWater_g": 90,
+      "firstPour_g": {"-2": 60, "-1": 52, "0": 45, "1": 38, "2": 30}
+    },
+    "strength": {
+      "type": "laterPourCount",
+      "phaseWater_g": 135,
+      "pourCount": {"light": 1, "normal": 2, "strong": 3}
+    },
+    "pourInterval_s": 45,
+    "pourRule": "커피층 위 물이 다 빠진 뒤 다음 푸어"
+  },
+  "targetTime_s": 210,
+  "tags": ["맛조절", "산미", "단맛", "굵은분쇄"]
+}

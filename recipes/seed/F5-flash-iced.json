@@ -1,0 +1,42 @@
+{
+  "id": "F5-flash-iced",
+  "name": "급랭식 아이스 (4:6 응용)",
+  "family": "flash-iced",
+  "status": "seed",
+  "version": 1,
+  "mode": "iced",
+  "summary": "서버에 얼음 100g을 담고 진하게 추출. 초반 배분으로 산미↔단맛 조절.",
+  "sources": [{"type": "seed", "title": "기본 설계값 (4:6 원리 응용)", "url": "", "author": "Claude"}],
+  "drippers": {
+    "A27": {"fit": "best", "grindClicksDelta": 0, "targetTimeDelta_s": 0},
+    "Kalita101": {"fit": "ok", "grindClicksDelta": 11, "targetTimeDelta_s": 30}
+  },
+  "roastRange": [1, 5],
+  "dose_g": 18,
+  "water_g": 170,
+  "ice_g": 100,
+  "temp_c_by_roast": {"1": 94, "2": 93, "3": 91, "4": 89, "5": 87},
+  "grind_um_by_roast": {"1": 650, "2": 675, "3": 700, "4": 750, "5": 775},
+  "pours": [
+    {"t_s": 0, "cumulative_g": 34, "style": "bloom"},
+    {"t_s": 40, "cumulative_g": 68, "style": "spiral"},
+    {"t_s": 70, "cumulative_g": 119, "style": "spiral"},
+    {"t_s": 100, "cumulative_g": 170, "style": "spiral"}
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "firstSplit",
+      "phaseWater_g": 68,
+      "firstPour_g": {"-2": 45, "-1": 40, "0": 34, "1": 28, "2": 23}
+    },
+    "strength": {
+      "type": "laterPourCount",
+      "phaseWater_g": 102,
+      "pourCount": {"light": 1, "normal": 2, "strong": 2}
+    },
+    "pourInterval_s": 35
+  },
+  "targetTime_s": 135,
+  "finish": "추출 후 서버를 흔들어 섞고 얼음 넣은 잔에 따르기",
+  "tags": ["아이스", "급랭식"]
+}

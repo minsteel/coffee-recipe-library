@@ -1,0 +1,33 @@
+{
+  "id": "F4-kalita-3hole",
+  "name": "칼리타 101 3구",
+  "family": "kalita-center",
+  "status": "seed",
+  "version": 1,
+  "mode": "hot",
+  "summary": "중앙에 작은 원으로 나눠 붓기. 단맛과 바디 위주.",
+  "sources": [{"type": "seed", "title": "기본 설계값", "url": "", "author": "Claude"}],
+  "drippers": {
+    "A27": {"fit": "no"},
+    "Kalita101": {"fit": "best", "grindClicksDelta": 0, "targetTimeDelta_s": 0}
+  },
+  "roastRange": [2, 5],
+  "dose_g": 15,
+  "water_g": 225,
+  "ice_g": 0,
+  "temp_c_by_roast": {"2": 92, "3": 90, "4": 88, "5": 86},
+  "grind_um_by_roast": {"2": 775, "3": 800, "4": 850, "5": 875},
+  "pours": [
+    {"t_s": 0, "cumulative_g": 30, "style": "bloom", "note": "40초 뜸"},
+    {"t_s": 40, "cumulative_g": 90, "style": "center", "note": "중앙 500원 동전 크기 안에서"},
+    {"t_s": 70, "cumulative_g": 145, "style": "center"},
+    {"t_s": 100, "cumulative_g": 190, "style": "center"},
+    {"t_s": 125, "cumulative_g": 225, "style": "center"}
+  ],
+  "levers": {
+    "tasteDirection": {"type": "tempOffset", "tempOffset_c": {"-2": 2, "-1": 1, "0": 0, "1": -1, "2": -1}},
+    "strength": {"type": "grindOffset", "grindClicksDelta": {"light": 5, "normal": 0, "strong": -5}}
+  },
+  "targetTime_s": 195,
+  "tags": ["단맛", "바디", "칼리타"]
+}

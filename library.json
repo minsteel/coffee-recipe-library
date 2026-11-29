@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T11:54:49+00:00",
+  "equipment": {
+    "drippers": {
+      "A27": {
+        "name": "홀츠클로츠 A27",
+        "shape": "cone",
+        "material": "ceramic",
+        "filter": "V60-01",
+        "default": true
+      },
+      "Kalita101": {
+        "name": "칼리타 플라스틱 101",
+        "shape": "trapezoid-3hole",
+        "material": "plastic",
+        "filter": "Kalita 101"
+      }
+    },
+    "grinders": {
+      "Maverick2": {
+        "name": "홀츠클로츠 더 매버릭 2.0",
+        "unit": "click",
+        "um_per_click": 4.545,
+        "calibration": "220클릭 = 1000µm, 0클릭부터 선형 가정",
+        "default": true
+      }
+    }
+  },
+  "recipes": [
+    {
+      "id": "F1-46-method",
+      "name": "4:6 방식",
+      "family": "4:6",
+      "status": "seed",
+      "version": 1,
+      "mode": "hot",
+      "summary": "초반 40%로 산미↔단맛, 후반 60%로 농도를 조절. 맛 조절이 가장 정밀함.",
+      "sources": [
+        {
+          "type": "web",
+          "title": "Tetsu Kasuya 4:6 Method",
+          "url": "https://honestcoffeeguide.com/brew-recipes/tetsu-kasuya-4-6-method/",
+          "author": "Tetsu Kasuya (2016 World Brewers Cup)"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        5
+      ],
+      "dose_g": 15,
+      "water_g": 225,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 93,
+        "2": 91,
+        "3": 88,
+        "4": 86,
+        "5": 83
+      },
+      "grind_um_by_roast": {
+        "1": 850,
+        "2": 860,
+        "3": 875,
+        "4": 890,
+        "5": 900
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 45,
+          "style": "spiral",
+          "note": "1푸어 (맛 방향에 따라 변경)"
+        },
+        {
+          "t_s": 45,
+          "cumulative_g": 90,
+          "style": "spiral",
+          "note": "2푸어"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 158,
+          "style": "spiral",
+          "note": "후반 1 (농도에 따라 변경)"
+        },
+        {
+          "t_s": 135,
+          "cumulative_g": 225,
+          "style": "spiral",
+          "note": "후반 2"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "firstSplit",
+          "phaseWater_g": 90,
+          "firstPour_g": {
+            "-2": 60,
+            "-1": 52,
+            "0": 45,
+            "1": 38,
+            "2": 30
+          }
+        },
+        "strength": {
+          "type": "laterPourCount",
+          "phaseWater_g": 135,
+          "pourCount": {
+            "light": 1,
+            "normal": 2,
+            "strong": 3
+          }
+        },
+        "pourInterval_s": 45,
+        "pourRule": "커피층 위 물이 다 빠진 뒤 다음 푸어"
+      },
+      "targetTime_s": 210,
+      "tags": [
+        "맛조절",
+        "산미",
+        "단맛",
+        "굵은분쇄"
+      ]
+    },
+    {
+      "id": "F2-balanced-4pour",
+      "name": "밸런스 4푸어",
+      "family": "balanced",
+      "status": "seed",
+      "version": 1,
+      "mode": "hot",
+      "summary": "무난한 기본 레시피. 5분 모드는 3푸어.",
+      "sources": [
+        {
+          "type": "seed",
+          "title": "기본 설계값",
+          "url": "",
+          "author": "Claude"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30,
+          "pourOverride": "quick"
+        }
+      },
+      "roastRange": [
+        1,
+        5
+      ],
+      "dose_g": 15,
+      "water_g": 240,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 93,
+        "2": 92,
+        "3": 90,
+        "4": 88,
+        "5": 86
+      },
+      "grind_um_by_roast": {
+        "1": 700,
+        "2": 725,
+        "3": 750,
+        "4": 800,
+        "5": 825
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 40,
+          "style": "bloom"
+        },
+        {
+          "t_s": 40,
+          "cumulative_g": 120,
+          "style": "spiral"
+        },
+        {
+          "t_s": 70,
+          "cumulative_g": 180,
+          "style": "spiral"
+        },
+        {
+          "t_s": 100,
+          "cumulative_g": 240,
+          "style": "center"
+        }
+      ],
+      "pourVariants": {
+        "quick": [
+          {
+            "t_s": 0,
+            "cumulative_g": 40,
+            "style": "bloom"
+          },
+          {
+            "t_s": 35,
+            "cumulative_g": 140,
+            "style": "spiral"
+          },
+          {
+            "t_s": 70,
+            "cumulative_g": 240,
+            "style": "spiral"
+          }
+        ]
+      },
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": 0,
+            "2": -1
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 5,
+            "normal": 0,
+            "strong": -5
+          }
+        }
+      },
+      "targetTime_s": 165,
+      "tags": [
+        "기본",
+        "균형",
+        "5분모드"
+      ]
+    },
+    {
+      "id": "F3-clean-2pour",
+      "name": "클린 2푸어",
+      "family": "clean",
+      "status": "seed",
+      "version": 1,
+      "mode": "hot",
+      "summary": "블룸 후 한 번에 연속 푸어. 깔끔하고 밝은 산미, 바쁜 날용.",
+      "sources": [
+        {
+          "type": "seed",
+          "title": "기본 설계값",
+          "url": "",
+          "author": "Claude"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "no"
+        }
+      },
+      "roastRange": [
+        1,
+        3
+      ],
+      "dose_g": 15,
+      "water_g": 240,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 94,
+        "2": 93,
+        "3": 91
+      },
+      "grind_um_by_roast": {
+        "1": 680,
+        "2": 700,
+        "3": 725
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 45,
+          "style": "bloom",
+          "note": "45초 뜸"
+        },
+        {
+          "t_s": 45,
+          "cumulative_g": 240,
+          "style": "continuous",
+          "note": "원 그리며 끊지 않고 붓기, 끝나면 살짝 흔들기"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 1,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 5,
+            "normal": 0,
+            "strong": -5
+          }
+        }
+      },
+      "targetTime_s": 150,
+      "tags": [
+        "산미",
+        "깔끔",
+        "빠름"
+      ]
+    },
+    {
+      "id": "F4-kalita-3hole",
+      "name": "칼리타 101 3구",
+      "family": "kalita-center",
+      "status": "seed",
+      "version": 1,
+      "mode": "hot",
+      "summary": "중앙에 작은 원으로 나눠 붓기. 단맛과 바디 위주.",
+      "sources": [
+        {
+          "type": "seed",
+          "title": "기본 설계값",
+          "url": "",
+          "author": "Claude"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "no"
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        2,
+        5
+      ],
+      "dose_g": 15,
+      "water_g": 225,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "2": 92,
+        "3": 90,
+        "4": 88,
+        "5": 86
+      },
+      "grind_um_by_roast": {
+        "2": 775,
+        "3": 800,
+        "4": 850,
+        "5": 875
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 30,
+          "style": "bloom",
+          "note": "40초 뜸"
+        },
+        {
+          "t_s": 40,
+          "cumulative_g": 90,
+          "style": "center",
+          "note": "중앙 500원 동전 크기 안에서"
+        },
+        {
+          "t_s": 70,
+          "cumulative_g": 145,
+          "style": "center"
+        },
+        {
+          "t_s": 100,
+          "cumulative_g": 190,
+          "style": "center"
+        },
+        {
+          "t_s": 125,
+          "cumulative_g": 225,
+          "style": "center"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -1
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 5,
+            "normal": 0,
+            "strong": -5
+          }
+        }
+      },
+      "targetTime_s": 195,
+      "tags": [
+        "단맛",
+        "바디",
+        "칼리타"
+      ]
+    },
+    {
+      "id": "F5-flash-iced",
+      "name": "급랭식 아이스 (4:6 응용)",
+      "family": "flash-iced",
+      "status": "seed",
+      "version": 1,
+      "mode": "iced",
+      "summary": "서버에 얼음 100g을 담고 진하게 추출. 초반 배분으로 산미↔단맛 조절.",
+      "sources": [
+        {
+          "type": "seed",
+          "title": "기본 설계값 (4:6 원리 응용)",
+          "url": "",
+          "author": "Claude"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        5
+      ],
+      "dose_g": 18,
+      "water_g": 170,
+      "ice_g": 100,
+      "temp_c_by_roast": {
+        "1": 94,
+        "2": 93,
+        "3": 91,
+        "4": 89,
+        "5": 87
+      },
+      "grind_um_by_roast": {
+        "1": 650,
+        "2": 675,
+        "3": 700,
+        "4": 750,
+        "5": 775
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 34,
+          "style": "bloom"
+        },
+        {
+          "t_s": 40,
+          "cumulative_g": 68,
+          "style": "spiral"
+        },
+        {
+          "t_s": 70,
+          "cumulative_g": 119,
+          "style": "spiral"
+        },
+        {
+          "t_s": 100,
+          "cumulative_g": 170,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "firstSplit",
+          "phaseWater_g": 68,
+          "firstPour_g": {
+            "-2": 45,
+            "-1": 40,
+            "0": 34,
+            "1": 28,
+            "2": 23
+          }
+        },
+        "strength": {
+          "type": "laterPourCount",
+          "phaseWater_g": 102,
+          "pourCount": {
+            "light": 1,
+            "normal": 2,
+            "strong": 2
+          }
+        },
+        "pourInterval_s": 35
+      },
+      "targetTime_s": 135,
+      "finish": "추출 후 서버를 흔들어 섞고 얼음 넣은 잔에 따르기",
+      "tags": [
+        "아이스",
+        "급랭식"
+      ]
+    }
+  ]
+}
