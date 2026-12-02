@@ -75,8 +75,21 @@ export function scoreBean(bean, cond, state, today = new Date()) {
     const avg = hist.reduce((a, h) => a + h.rating.stars, 0) / hist.length;
     s += (avg - 3) * 0.5;
   }
-  return { score: s, reasons };
+  // 돌아가며 마시기: 최근에 내린 원두는 감점 (오늘 −2, 어제 −1.2, 그저께 −0.5)
+  const last = (state.history || []).filter(h => h.beanId === bean.id).map(h => h.date).sort().at(-1);
+  if (last) {
+    const ago = Math.floor((startOfDay(today) - startOfDay(new Date(last))) / 86400000);
+    const pen = { 0: 2, 1: 1.2, 2: 0.5 }[ago] || 0;
+    if (pen) { s -= pen; reasons.push(ago === 0 ? "오늘 이미 마신 원두" : ago === 1 ? "어제 마신 원두" : "그저께 마신 원두"); }
+  }
+  // 먼저 써야 할 원두: 맛이 떨어지기 시작할 시기(25~45일차)이거나 1~2잔 남음
+  if (age !== null && age >= 25 && age <= 45) { s += 0.8; reasons.push(`로스팅 ${age}일차, 맛이 떨어지기 전에 마시기`); }
+  const left = Number(bean.remaining_g);
+  if (bean.remaining_g !== "" && bean.remaining_g != null && left >= 15 && left < 45) { s += 0.5; reasons.push(`${left}g 남음, 먼저 소진`); }
+  return { score: s, reasons, lastBrewed: last || "" };
 }
+
+function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 
 export function eligibleBeans(beans, cond) {
   const dose = cond.mode === "iced" ? 18 : 15;

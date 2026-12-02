@@ -94,3 +94,19 @@ assert.deepEqual(beanProfile({ roast: 3, type: "blend" }), { acidity: 2, sweetne
 assert.deepEqual(beanProfile({ roast: 3, type: "blend", acidity: 5 }), { acidity: 5, sweetness: 4, body: 4 });
 assert.deepEqual(beanProfile({ roast: 3 }), { acidity: 3, sweetness: 4, body: 3 });
 console.log("blend profile tests passed");
+// 돌아가며 추천: 어제 마신 원두 감점, 소진 임박·오래된 원두 가점
+{
+  const now = new Date("2026-12-02T08:00:00");
+  const A = { id: "A", roast: 3, roastDate: "2026-11-20", remaining_g: 200 };
+  const B = { id: "B", roast: 3, roastDate: "2026-11-20", remaining_g: 200 };
+  const st = { history: [{ id: "h", beanId: "A", date: "2026-12-01T08:00:00", built: {} }] };
+  const cond = { ...base };
+  const sa = scoreBean(A, cond, st, now), sb = scoreBean(B, cond, st, now);
+  assert.ok(sb.score > sa.score, "어제 마신 A보다 B가 높아야 함");
+  assert.ok(sa.reasons.includes("어제 마신 원두"));
+  const old = scoreBean({ ...B, roastDate: "2026-11-02" }, cond, {}, now); // 30일차
+  assert.ok(old.reasons.some(r => r.includes("맛이 떨어지기 전에")));
+  const low = scoreBean({ ...B, remaining_g: 30 }, cond, {}, now);
+  assert.ok(low.score > scoreBean(B, cond, {}, now).score);
+  console.log("rotation tests passed");
+}

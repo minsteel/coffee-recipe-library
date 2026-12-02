@@ -125,11 +125,12 @@ function recommend() {
   const beans = chosen ? [chosen] : eligibleBeans(state.beans, cond);
   const options = [];
   for (const bean of beans) {
-    const { score, reasons } = scoreBean(bean, cond, state);
+    const { score, reasons, lastBrewed } = scoreBean(bean, cond, state);
     const picks = pickRecipes(library, bean, getDripper(cond.dripper), cond, state);
-    if (picks.main) options.push({ bean, score: score + picks.main.score, reasons, picks });
+    if (picks.main) options.push({ bean, score: score + picks.main.score, reasons, picks, lastBrewed });
   }
-  options.sort((a, b) => b.score - a.score);
+  // 점수가 같으면 가장 오래 안 마신 원두 먼저 (등록 순서로 늘 같은 원두가 나오지 않게)
+  options.sort((a, b) => (b.score - a.score) || a.lastBrewed.localeCompare(b.lastBrewed));
   if (!options.length) {
     view.innerHTML = `<div class="card warn notice">${chosen
       ? `'${esc(chosen.name)}'(${ROAST_LABEL[chosen.roast]})에 맞는 레시피가 이 드리퍼·${cond.mode === "iced" ? "아이스" : "핫"} 조합에는 없어요. 드리퍼나 핫/아이스를 바꿔보세요.`
@@ -175,7 +176,7 @@ function recipeCard(x, i) {
     <div class="muted">${ROAST_LABEL[bean.roast]}${age !== null ? ` · 로스팅 ${age}일차` : ""}</div>
     <h3>${esc(b.name)} ${isNew ? '<span class="pill new">새 후보</span>' : ""}</h3>
     ${statsGrid(b)}
-    ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 2).map(esc).join(" · ")}</div>` : ""}
+    ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 3).map(esc).join(" · ")}</div>` : ""}
     <button class="btn" data-brew="${i}">이걸로 내리기</button>
   </div>`;
 }
