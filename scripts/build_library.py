@@ -18,8 +18,21 @@ STATUSES = {"seed", "candidate", "active", "retired"}
 DRIPPERS = set(json.loads((ROOT / "equipment.json").read_text())["drippers"])
 
 
+COMANDANTE_UM = 30  # 코만단테 C40 1클릭 ≈ 30µm
+
+
+def fill_grind(r):
+    """코만단테 클릭만 적힌 레시피는 µm 값을 채워 넣는다 (앱은 µm로 받아 사용자 그라인더 단위로 환산)."""
+    ref = r.get("grind_ref") or {}
+    clicks = ref.get("clicks_by_roast")
+    if clicks and "grind_um_by_roast" not in r:
+        per = ref.get("um_per_click", COMANDANTE_UM)
+        r["grind_um_by_roast"] = {k: round(v * per) for k, v in clicks.items()}
+
+
 def validate(r, path):
     errs = []
+    fill_grind(r)
     for k in REQUIRED:
         if k not in r:
             errs.append(f"missing '{k}'")
@@ -58,6 +71,13 @@ def validate(r, path):
         last_t, last_g = p["t_s"], p["cumulative_g"]
     if pours and pours[-1]["cumulative_g"] != r["water_g"]:
         errs.append(f"last pour {pours[-1]['cumulative_g']} != water_g {r['water_g']}")
+    ref = r.get("grind_ref")
+    if ref and ref.get("clicks_by_roast"):
+        per = ref.get("um_per_click", COMANDANTE_UM)
+        for k, c in ref["clicks_by_roast"].items():
+            um = r["grind_um_by_roast"].get(k)
+            if um is not None and abs(c * per - um) > per:
+                errs.append(f"grind_ref roast {k}: {c} clicks x {per} != {um}um")
     if path.stem != r["id"]:
         errs.append(f"file name must equal id ({r['id']})")
     return errs

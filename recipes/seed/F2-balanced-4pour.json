@@ -6,38 +6,132 @@
   "version": 1,
   "mode": "hot",
   "summary": "무난한 기본 레시피. 5분 모드는 3푸어.",
-  "sources": [{"type": "seed", "title": "기본 설계값", "url": "", "author": "Claude"}],
+  "sources": [
+    {
+      "type": "seed",
+      "title": "기본 설계값",
+      "url": "",
+      "author": "Claude"
+    }
+  ],
   "drippers": {
-    "A27": {"fit": "best", "grindClicksDelta": 0, "targetTimeDelta_s": 0},
-    "Kalita101": {"fit": "ok", "grindClicksDelta": 11, "targetTimeDelta_s": 30, "pourOverride": "quick"}
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30,
+      "pourOverride": "quick"
+    }
   },
-  "roastRange": [1, 5],
+  "roastRange": [
+    1,
+    5
+  ],
   "dose_g": 15,
   "water_g": 240,
   "ice_g": 0,
-  "temp_c_by_roast": {"1": 93, "2": 92, "3": 90, "4": 88, "5": 86},
-  "grind_um_by_roast": {"1": 700, "2": 725, "3": 750, "4": 800, "5": 825},
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 92,
+    "3": 90,
+    "4": 88,
+    "5": 86
+  },
+  "grind_um_by_roast": {
+    "1": 700,
+    "2": 725,
+    "3": 750,
+    "4": 800,
+    "5": 825
+  },
   "pours": [
-    {"t_s": 0, "cumulative_g": 40, "style": "bloom"},
-    {"t_s": 40, "cumulative_g": 120, "style": "spiral"},
-    {"t_s": 70, "cumulative_g": 180, "style": "spiral"},
-    {"t_s": 100, "cumulative_g": 240, "style": "center"}
+    {
+      "t_s": 0,
+      "cumulative_g": 40,
+      "style": "bloom"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 120,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 180,
+      "style": "spiral"
+    },
+    {
+      "t_s": 100,
+      "cumulative_g": 240,
+      "style": "center"
+    }
   ],
   "pourVariants": {
     "quick": [
-      {"t_s": 0, "cumulative_g": 40, "style": "bloom"},
-      {"t_s": 35, "cumulative_g": 140, "style": "spiral"},
-      {"t_s": 70, "cumulative_g": 240, "style": "spiral"}
+      {
+        "t_s": 0,
+        "cumulative_g": 40,
+        "style": "bloom"
+      },
+      {
+        "t_s": 35,
+        "cumulative_g": 140,
+        "style": "spiral"
+      },
+      {
+        "t_s": 70,
+        "cumulative_g": 240,
+        "style": "spiral"
+      }
     ]
   },
   "levers": {
     "tasteDirection": {
       "type": "tempAndBloom",
-      "tempOffset_c": {"-2": 2, "-1": 1, "0": 0, "1": 0, "2": -1},
-      "bloomExtra_s": {"-2": 0, "-1": 0, "0": 0, "1": 5, "2": 10}
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": 0,
+        "2": -1
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
     },
-    "strength": {"type": "grindOffset", "grindClicksDelta": {"light": 5, "normal": 0, "strong": -5}}
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 5,
+        "normal": 0,
+        "strong": -5
+      }
+    }
   },
   "targetTime_s": 165,
-  "tags": ["기본", "균형", "5분모드"]
+  "tags": [
+    "기본",
+    "균형",
+    "5분모드"
+  ],
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 23,
+      "2": 24,
+      "3": 25,
+      "4": 27,
+      "5": 28
+    },
+    "note": "레시피 기준 분쇄 (A27 기준). 앱이 사용 중인 그라인더 단위로 환산"
+  }
 }

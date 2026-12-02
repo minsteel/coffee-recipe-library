@@ -99,6 +99,17 @@ export function eligibleBeans(beans, cond) {
 // ---------- 레시피 선택 ----------
 // 레시피 기준 분쇄 단위: 매버릭 2.0 1클릭 (레시피 파일의 grindClicksDelta가 이 단위)
 export const REF_UM_PER_CLICK = 4.545;
+// 공유 레시피 대부분의 기준 그라인더 (1클릭 ≈ 30µm)
+export const COMANDANTE_UM_PER_CLICK = 30;
+
+// µm → 대략적인 굵기 설명
+export function grindLabel(um) {
+  if (um < 500) return "가늘게 (고운 소금보다 고움)";
+  if (um < 700) return "중간 가늘게 (설탕 정도)";
+  if (um < 850) return "중간 (굵은 설탕 정도)";
+  if (um < 1000) return "중간 굵게 (굵은 소금 정도)";
+  return "굵게 (굵은 소금보다 굵음)";
+}
 
 // 드리퍼: 문자열 id(레시피 기준 드리퍼) 또는 사용자 장비 {id, name, base, grindOffsetUm}
 export function resolveDripper(d) {
@@ -248,6 +259,8 @@ export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
     grind_clicks: clicks,
     grind_um: Math.round(um),
     grind_unit: grinder?.unit || "클릭",
+    grind_ref_clicks: Math.round(um / COMANDANTE_UM_PER_CLICK),
+    grind_label: grindLabel(um),
     grinderName: grinder?.name || "",
     pours,
     targetTime_s: Math.max(targetTime, lastT + 30),
@@ -283,6 +296,9 @@ export function learnFromRating(adjust, rating, built, recipe) {
   } else if (rating.sweetness === "low") {
     if (firstSplit && built.taste < 2) { a.tasteShift += 1; change = "단맛 부족 → 첫 푸어 줄임(단맛 쪽 1칸)"; }
     else { a.bloomExtra += 10; change = "단맛 부족 → 뜸 10초 늘림"; }
+  } else if (rating.sweetness === "high") {
+    if (firstSplit && built.taste > -2) { a.tasteShift -= 1; change = "단맛 과함 → 첫 푸어 늘림(산미 쪽 1칸)"; }
+    else { a.tempDelta += 1; change = "단맛 과함 → 온도 1°C 높여 산미 살리기"; }
   } else if (rating.strength === "weak") {
     if (firstSplit && built.strength !== "strong") { a.strengthShift += 1; change = "연함 → 후반 푸어 1회 추가"; }
     else { a.grindDeltaUm -= STEP_UM; change = `연함 → 분쇄 ${STEP_UM}µm 가늘게`; }
@@ -306,11 +322,43 @@ export function recordRating(state, brew, rating, recipe) {
   s.recipeStats[key] = { n: st.n + 1, sum: st.sum + rating.stars };
   s.adjust ??= {};
   const ak = adjKey(brew.beanId, brew.built.recipeId, brew.built.dripperId);
+  const prevAdjust = s.adjust[ak] ? structuredClone(s.adjust[ak]) : null;
   const { adjust, change } = learnFromRating(getAdjust(s, ak), rating, brew.built, recipe);
   s.adjust[ak] = adjust;
   const h = s.history.find(x => x.id === brew.id);
-  if (h) { h.rating = rating; h.learned = change; }
+  // 삭제할 때 되돌릴 수 있도록 이 평가가 바꾼 것을 함께 저장
+  if (h) { h.rating = rating; h.learned = change; h.undo = { statsKey: key, adjKey: ak, prevAdjust, appliedAdjust: structuredClone(adjust) }; }
   return { state: s, change };
+}
+
+// 기록 삭제: 점수·학습 보정·원두 남은 양을 되돌린다
+export function deleteBrew(state, brewId) {
+  const s = structuredClone(state);
+  const h = s.history.find(x => x.id === brewId);
+  if (!h) return { state: s, reverted: [] };
+  const reverted = [];
+  if (h.rating) {
+    const key = h.undo?.statsKey || contextKey(h.built.recipeId, h.built.dripperId, h.roast, h.cond?.taste ?? 0);
+    const st = s.recipeStats?.[key];
+    if (st) {
+      const n = st.n - 1, sum = st.sum - h.rating.stars;
+      if (n <= 0) delete s.recipeStats[key]; else s.recipeStats[key] = { n, sum };
+      reverted.push("레시피 점수");
+    }
+    // 학습 보정은 이 평가 뒤에 같은 원두·레시피·드리퍼 평가가 없을 때만 되돌린다
+    const u = h.undo;
+    if (u && JSON.stringify(s.adjust?.[u.adjKey]) === JSON.stringify(u.appliedAdjust)) {
+      if (u.prevAdjust) s.adjust[u.adjKey] = u.prevAdjust; else delete s.adjust[u.adjKey];
+      if (h.learned) reverted.push("레시피 보정");
+    }
+  }
+  const bean = s.beans?.find(b => b.id === h.beanId);
+  if (bean && bean.remaining_g !== "" && bean.remaining_g != null && h.built?.dose_g) {
+    bean.remaining_g = Number(bean.remaining_g) + h.built.dose_g;
+    reverted.push(`원두 ${h.built.dose_g}g`);
+  }
+  s.history = s.history.filter(x => x.id !== brewId);
+  return { state: s, reverted };
 }
 
 // 레시피 전체 평균 (베스트 레시피 표시용)

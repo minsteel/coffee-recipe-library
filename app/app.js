@@ -1,7 +1,17 @@
 import {
   TASTE_LABEL, STRENGTH_LABEL, ROAST_LABEL, effectiveCondition, eligibleBeans, scoreBean,
-  pickRecipes, buildRecipe, getAdjust, adjKey, recordRating, recipeLeaderboard, daysSince,
+  pickRecipes, buildRecipe, getAdjust, adjKey, recordRating, recipeLeaderboard, daysSince, deleteBrew,
 } from "./engine.js";
+
+// 산미·단맛 5단계 평가 (세기와 '좋고 나쁨'을 분리)
+const TASTE5 = [["low", "부족"], ["slightly_low", "약함"], ["ok", "적당"], ["strong_good", "강함·좋음"], ["high", "과함"]];
+const TASTE5_LABEL = Object.fromEntries(TASTE5);
+
+function grindLine(b) {
+  const isComandante = /코만단테|comandante/i.test(b.grinderName || "");
+  return `<div class="grind"><b>분쇄</b> ${b.grind_clicks}${esc(b.grind_unit || "클릭")}${b.grinderName ? ` (${esc(b.grinderName)})` : ""}
+    ${isComandante ? "" : ` · 코만단테 약 ${b.grind_ref_clicks}클릭`} · ${b.grind_um}µm<br><span class="muted">${esc(b.grind_label || "")}</span></div>`;
+}
 import { translateNotes, translateOrigin } from "./beanParse.js";
 
 const STORE = "coffee.v1";
@@ -188,6 +198,7 @@ function statsGrid(b) {
     <div><b>${b.temp_c}°</b><small>온도</small></div>
     <div><b>${b.grind_clicks}</b><small>${esc(b.grind_unit || "클릭")} (${b.grind_um}µm)</small></div>
   </div>
+  ${grindLine(b)}
   <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}${b.grinderName ? ` · ${esc(b.grinderName)}` : ""}</div>`;
 }
 
@@ -343,8 +354,9 @@ function renderRate(brewId) {
     <div class="muted">${new Date(brew.date).toLocaleString("ko-KR")}</div>
     <h3>전체 만족도</h3>
     <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">★</button>`).join("")}</div>
-    <h3>산미</h3>${seg("acidity", [["low", "부족"], ["ok", "적당"], ["high", "과함"]], "ok")}
-    <h3>단맛</h3>${seg("sweetness", [["low", "부족"], ["ok", "적당"], ["high", "과함"]], "ok")}
+    <h3>산미</h3>${seg("acidity", TASTE5, "ok")}
+    <h3>단맛</h3>${seg("sweetness", TASTE5, "ok")}
+    <p class="muted">'강함·좋음'은 진하지만 맛있었다는 뜻이라 레시피를 바꾸지 않아요. '부족'·'과함'일 때만 다음 추출을 조정해요.</p>
     <h3>쓴맛·떫음</h3>${seg("bitter", [["none", "없음"], ["some", "조금"], ["strong", "강함"]], "none")}
     <h3>농도</h3>${seg("strength", [["weak", "연함"], ["ok", "적당"], ["strong", "진함"]], "ok")}
     <h3>다시 마실래?</h3>${seg("again", [["yes", "예"], ["no", "아니오"]], "")}
@@ -545,13 +557,29 @@ function renderHistory() {
       `<div class="list-item"><span>${i + 1}. ${esc(x.name)}</span><span class="muted">${x.avg.toFixed(1)}★ · ${x.n}회</span></div>`).join("")}
       <p class="muted">평가가 적은 레시피는 3.5점 쪽으로 보정해 순위를 매겨요.</p></div>` : ""}
     ${state.history.map(h => `<div class="card">
-      <div class="row between"><b>${esc(h.beanName)}</b><span class="muted">${new Date(h.date).toLocaleDateString("ko-KR")}</span></div>
+      <div class="row between"><b>${esc(h.beanName)}</b>
+        <span class="row"><span class="muted">${new Date(h.date).toLocaleDateString("ko-KR")}</span>
+        <button class="icon-btn" data-del="${h.id}" aria-label="기록 삭제">🗑</button></span></div>
       <div class="muted">${esc(h.built.name)} · ${h.built.mode === "iced" ? "아이스" : "핫"} · ${h.built.temp_c}° · ${h.built.grind_clicks}${esc(h.built.grind_unit || "클릭")}${h.actualTime_s ? ` · ${mmss(h.actualTime_s)}` : ""}</div>
       ${h.rating ? `<div>${"★".repeat(h.rating.stars)}<span class="muted">${"★".repeat(5 - h.rating.stars)}</span> ${esc(h.rating.memo)}</div>
+        <div class="muted">산미 ${TASTE5_LABEL[h.rating.acidity] || "-"} · 단맛 ${TASTE5_LABEL[h.rating.sweetness] || "-"}</div>
         ${h.learned ? `<div class="muted">→ ${esc(h.learned)}</div>` : ""}`
         : `<button class="btn small" data-rate="${h.id}">평가하기</button>`}
     </div>`).join("") || '<p class="muted">아직 기록이 없어요.</p>'}`;
   view.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => renderRate(b.dataset.rate));
+  view.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const h = state.history.find(x => x.id === b.dataset.del);
+    if (!h) return;
+    const when = new Date(h.date).toLocaleDateString("ko-KR");
+    if (!confirm(`${when} '${h.beanName}' 기록을 삭제할까요?\n평가 점수와 이 평가로 바뀐 레시피 보정, 원두 남은 양도 되돌려요.`)) return;
+    const out = deleteBrew(state, h.id);
+    state = out.state; save(); renderHistory();
+    if (out.reverted.length) {
+      const n = document.createElement("div");
+      n.className = "notice"; n.textContent = `삭제했어요. 되돌린 것: ${out.reverted.join(", ")}`;
+      view.prepend(n);
+    }
+  });
 }
 
 // ---------- 설정 ----------

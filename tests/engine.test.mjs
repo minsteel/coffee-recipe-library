@@ -110,3 +110,34 @@ console.log("blend profile tests passed");
   assert.ok(low.score > scoreBean(B, cond, {}, now).score);
   console.log("rotation tests passed");
 }
+// 5단계 맛 평가: '약간 약함', '강함(좋음)'은 레시피를 바꾸지 않음
+{
+  const b46 = buildRecipe(R("F1-46-method"), bean, "A27", base, settings, noAdj);
+  for (const v of ["slightly_low", "strong_good"]) {
+    assert.equal(learnFromRating(noAdj, { stars: 4, acidity: v, sweetness: v, actualTime_s: 210 }, b46, R("F1-46-method")).change, null, v);
+  }
+  assert.equal(learnFromRating(noAdj, { stars: 3, sweetness: "high", actualTime_s: 210 }, b46, R("F1-46-method")).adjust.tasteShift, -1);
+}
+// 기록 삭제 → 점수·보정·남은 양 복구
+{
+  const { deleteBrew } = await import("../app/engine.js");
+  const b46 = buildRecipe(R("F1-46-method"), bean, "A27", base, settings, noAdj);
+  const brew = { id: "x1", beanId: "b1", roast: 1, cond: base, built: b46 };
+  let st = { history: [brew], recipeStats: {}, adjust: {}, beans: [{ id: "b1", remaining_g: 185 }] };
+  st = recordRating(st, brew, { stars: 2, acidity: "high", actualTime_s: 210 }, R("F1-46-method")).state;
+  assert.equal(st.adjust["b1|F1-46-method|A27"].tasteShift, 1);
+  const del = deleteBrew(st, "x1");
+  assert.equal(del.state.history.length, 0);
+  assert.deepEqual(del.state.recipeStats, {});
+  assert.equal(del.state.adjust["b1|F1-46-method|A27"], undefined);
+  assert.equal(del.state.beans[0].remaining_g, 200);
+  // 이후 평가가 있으면 보정은 유지
+  const brew2 = { ...brew, id: "x2" };
+  let st2 = { history: [brew, brew2], recipeStats: {}, adjust: {}, beans: [] };
+  st2 = recordRating(st2, brew, { stars: 2, acidity: "high", actualTime_s: 210 }, R("F1-46-method")).state;
+  st2 = recordRating(st2, brew2, { stars: 2, acidity: "high", actualTime_s: 210 }, R("F1-46-method")).state;
+  const d2 = deleteBrew(st2, "x1");
+  assert.equal(d2.state.adjust["b1|F1-46-method|A27"].tasteShift, 2);
+  assert.equal(Object.values(d2.state.recipeStats)[0].n, 1);
+  console.log("rating scale + delete tests passed");
+}
