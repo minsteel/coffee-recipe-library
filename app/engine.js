@@ -249,6 +249,9 @@ export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
       return out;
     });
   }
+  const flat = (dr.shape || (dr.base === "Kalita101" ? "flat" : "cone")) === "flat";
+  const waitDrain = lev.tasteDirection?.type === "firstSplit";
+  pours = pours.map((p, k) => ({ ...p, guide: pourGuide(p, k, pours, { flat, taste, strength, waitDrain, iced: recipe.mode === "iced" }) }));
   const lastT = pours[pours.length - 1].t_s;
   const targetTime = recipe.targetTime_s + (d.targetTimeDelta_s || 0) + (adjust.bloomExtra || 0);
   return {
@@ -272,6 +275,52 @@ export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
     strength,
     finish: recipe.finish || "",
   };
+}
+
+// ---------- 푸어 방법 안내 ----------
+// 단계별로 '어디에, 어떻게, 얼마나 빨리' 부을지. 드리퍼 형태(원뿔/평바닥)와 맛 방향에 따라 문구를 바꾼다.
+const POUR_RATE = { bloom: 4, spiral: 5, center: 3, continuous: 5 }; // g/초 (가는 물줄기 기준)
+const STYLE_NAME = { bloom: "뜸 들이기", spiral: "나선 붓기", center: "중앙 붓기", continuous: "연속 붓기" };
+const round5 = x => Math.max(5, Math.round(x / 5) * 5);
+
+export function pourGuide(p, k, pours, ctx) {
+  const style = STYLE_NAME[p.style] ? p.style : "spiral";
+  const last = k === pours.length - 1 && k > 0;
+  const next = pours[k + 1];
+  const pourSec = round5(p.amount_g / POUR_RATE[style]);
+  const how = [];
+  if (style === "bloom") {
+    how.push(ctx.flat
+      ? "중앙에서 바깥으로 작은 원을 그리며 가루 전체를 적셔요. 벽 쪽 1cm는 남기기"
+      : "중앙에서 바깥으로 작은 원을 그리며 가루 전체를 적셔요. 종이 필터에는 직접 붓지 않기");
+    how.push(ctx.flat ? "다 부으면 드리퍼를 살짝 흔들어 표면을 평평하게" : "다 부으면 드리퍼를 2~3번 살살 돌려 마른 가루가 없게");
+    if (next) how.push(`부풀어 오르며 가스가 빠지는 동안 ${next.t_s - p.t_s}초 기다리기`);
+  } else if (style === "center") {
+    how.push("중앙 500원 동전 크기 안에서 작은 원으로, 물줄기를 가늘게");
+    how.push("주전자 입구를 커피 표면 2~3cm 위로 낮춰 커피층을 덜 휘젓기");
+  } else if (style === "continuous") {
+    how.push("중앙 → 바깥 → 중앙으로 큰 나선을 그리며 끊지 않고 일정하게");
+    how.push("드리퍼 안 물 높이가 일정하게 유지되는 속도로");
+  } else {
+    how.push(ctx.flat
+      ? "벽에 닿지 않게 안쪽 2/3 안에서 작은 원을 그리며 붓기 (벽을 치면 물이 옆으로 새요)"
+      : "중앙 → 바깥(벽에서 1cm 안쪽) → 중앙으로 나선을 그리며 붓기");
+    how.push("주전자 입구는 커피 표면 3~5cm 위, 물줄기는 볼펜 굵기");
+  }
+  if (p.note) how.push(p.note);
+  if (k === 1) {
+    if (ctx.taste > 0) how.push("단맛 쪽: 물줄기를 조금 더 가늘고 낮게, 천천히");
+    else if (ctx.taste < 0) how.push("산미 쪽: 물줄기 굵기를 일정하게, 머뭇거리지 말고");
+  }
+  if (ctx.waitDrain && next) how.push("다음 푸어는 커피층 위 물이 다 빠진 뒤에 (알림보다 몇 초 늦어도 괜찮아요)");
+  if (last) {
+    how.push(ctx.flat ? "다 부으면 드리퍼를 가볍게 톡톡 쳐서 표면을 평평하게" : "다 부으면 드리퍼를 한 번 부드럽게 돌려 커피층을 평평하게");
+  }
+  if (last && ctx.iced) how.push("다 빠지면 서버를 흔들어 섞고 얼음잔에 따르기");
+  const pace = style === "bloom"
+    ? `약 ${pourSec}초 안에 ${p.amount_g}g`
+    : `약 ${pourSec}초 동안 ${p.amount_g}g (초당 ${POUR_RATE[style]}g 안팎)`;
+  return { name: STYLE_NAME[style], pace, how };
 }
 
 // ---------- 학습 ----------

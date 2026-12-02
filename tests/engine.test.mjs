@@ -141,3 +141,19 @@ console.log("blend profile tests passed");
   assert.equal(Object.values(d2.state.recipeStats)[0].n, 1);
   console.log("rating scale + delete tests passed");
 }
+
+// 단계별 붓는 방법 안내
+{
+  const b = buildRecipe(R("F1-46-method"), bean, "A27", { ...base, taste: 2 }, settings, noAdj);
+  assert.ok(b.pours.every(p => p.guide && p.guide.how.length >= 2 && p.guide.pace));
+  assert.equal(b.pours[0].guide.name, "뜸 들이기");
+  assert.ok(b.pours[0].guide.how.some(t => t.includes("물이 다 빠진 뒤")), "4:6은 물 빠짐 기다리기");
+  assert.ok(b.pours[1].guide.how.some(t => t.startsWith("단맛 쪽")));
+  assert.ok(b.pours.at(-1).guide.how.some(t => t.includes("돌려")), "원뿔형 마무리 스월");
+  const k = buildRecipe(R("F4-kalita-3hole"), bean, { id: "Kalita101", base: "Kalita101", shape: "flat" }, { ...base, dripper: "Kalita101" }, settings, noAdj);
+  assert.equal(k.pours[1].guide.name, "중앙 붓기");
+  assert.ok(k.pours.at(-1).guide.how.some(t => t.includes("톡톡")), "평바닥 마무리");
+  const ice = buildRecipe(R("F5-flash-iced"), bean, "A27", { ...base, mode: "iced" }, settings, noAdj);
+  assert.ok(ice.pours.at(-1).guide.how.some(t => t.includes("얼음잔")));
+}
+console.log("pour guide ok");

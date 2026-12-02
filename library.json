@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T13:09:46+00:00",
+  "generatedAt": "2026-12-02T16:39:36+00:00",
   "equipment": {
     "drippers": {
       "A27": {
@@ -331,14 +331,12 @@
         {
           "t_s": 0,
           "cumulative_g": 45,
-          "style": "bloom",
-          "note": "45초 뜸"
+          "style": "bloom"
         },
         {
           "t_s": 45,
           "cumulative_g": 240,
-          "style": "continuous",
-          "note": "원 그리며 끊지 않고 붓기, 끝나면 살짝 흔들기"
+          "style": "continuous"
         }
       ],
       "levers": {
@@ -427,14 +425,12 @@
         {
           "t_s": 0,
           "cumulative_g": 30,
-          "style": "bloom",
-          "note": "40초 뜸"
+          "style": "bloom"
         },
         {
           "t_s": 40,
           "cumulative_g": 90,
-          "style": "center",
-          "note": "중앙 500원 동전 크기 안에서"
+          "style": "center"
         },
         {
           "t_s": 70,

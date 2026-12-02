@@ -45,14 +45,12 @@
     {
       "t_s": 0,
       "cumulative_g": 45,
-      "style": "bloom",
-      "note": "45초 뜸"
+      "style": "bloom"
     },
     {
       "t_s": 45,
       "cumulative_g": 240,
-      "style": "continuous",
-      "note": "원 그리며 끊지 않고 붓기, 끝나면 살짝 흔들기"
+      "style": "continuous"
     }
   ],
   "levers": {

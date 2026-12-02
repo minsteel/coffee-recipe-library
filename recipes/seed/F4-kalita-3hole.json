@@ -47,14 +47,12 @@
     {
       "t_s": 0,
       "cumulative_g": 30,
-      "style": "bloom",
-      "note": "40초 뜸"
+      "style": "bloom"
     },
     {
       "t_s": 40,
       "cumulative_g": 90,
-      "style": "center",
-      "note": "중앙 500원 동전 크기 안에서"
+      "style": "center"
     },
     {
       "t_s": 70,

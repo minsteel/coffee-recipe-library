@@ -202,8 +202,26 @@ function recipeCard(x, i) {
     <h3>${esc(b.name)} ${isNew ? '<span class="pill new">새 후보</span>' : ""}</h3>
     ${statsGrid(b)}
     ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 3).map(esc).join(" · ")}</div>` : ""}
+    <details class="pour-plan"><summary>단계별 붓는 방법 보기</summary>${stepList(b)}</details>
     <button class="btn" data-brew="${i}">이걸로 내리기</button>
   </div>`;
+}
+
+// 단계 목록: 시간·물량 + 붓는 방법
+const stepLabel = k => (k === 0 ? "뜸" : `${k}차`);
+function stepList(b, id) {
+  return `<ul class="steps"${id ? ` id="${id}"` : ""}>${b.pours.map((p, k) => `<li data-k="${k}">
+      <div class="step-top"><span>${mmss(p.t_s)} · ${stepLabel(k)} · ${esc(p.guide?.name || "")}</span>
+      <span>+${p.amount_g}g → <b>${p.cumulative_g}g</b></span></div>
+      ${p.guide ? `<div class="step-how">${esc(p.guide.pace)}<br>${p.guide.how.map(esc).join("<br>")}</div>` : ""}</li>`).join("")}
+    <li><div class="step-top"><span>${mmss(b.targetTime_s)} · 추출 완료 목표</span><span>${esc(b.finish ? "섞어서 따르기" : "")}</span></div></li></ul>`;
+}
+// 타이머 화면 상단: 지금 붓는 단계의 방법을 크게
+function howtoBox(p, k) {
+  if (!p?.guide) return "";
+  return `<div class="howto-title">${stepLabel(k)} · ${esc(p.guide.name)} → ${p.cumulative_g}g</div>
+    <div class="howto-pace">${esc(p.guide.pace)}</div>
+    <ul>${p.guide.how.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
 }
 
 function statsGrid(b) {
@@ -293,10 +311,8 @@ function startBrew(i) {
     <div class="row"><button class="btn" id="startBtn">시작</button><button class="btn ghost" id="resetBtn">리셋</button></div>
     <button class="btn ghost small" id="soundBtn" style="margin-top:8px"></button>
     <span class="muted" style="margin-left:6px">5초 전 '띵', 부을 때 '띵띵'</span>
-    <ul class="steps" id="steps">${b.pours.map((p, k) => `<li data-k="${k}">
-      <span>${mmss(p.t_s)} · ${k === 0 ? "뜸" : `${k}차`} ${p.style === "center" ? "(중앙)" : p.style === "continuous" ? "(연속)" : ""}</span>
-      <span>+${p.amount_g}g → <b>${p.cumulative_g}g</b></span></li>`).join("")}
-      <li><span>${mmss(b.targetTime_s)} · 추출 완료 목표</span><span>${esc(b.finish ? "섞어서 따르기" : "")}</span></li></ul>
+    <div class="howto" id="howto"></div>
+    ${stepList(b, "steps")}
     <button class="btn" id="doneBtn">추출 완료 · 평가하기</button>
   </div>`;
   const startBtn = document.getElementById("startBtn");
@@ -338,6 +354,9 @@ function paint(sec) {
     const k = Number(li.dataset.k);
     li.className = k === cur ? "now" : k < cur ? "done" : "";
   });
+  const show = sec === 0 && !timer ? 0 : cur;
+  const howto = document.getElementById("howto");
+  if (howto.dataset.k !== String(show)) { howto.dataset.k = String(show); howto.innerHTML = show >= 0 ? howtoBox(b.pours[show], show) : ""; }
   const nxt = b.pours[cur + 1];
   document.getElementById("next").textContent = nxt
     ? `다음: ${mmss(nxt.t_s)}에 ${nxt.cumulative_g}g까지 (${Math.ceil(nxt.t_s - sec)}초 후)`
