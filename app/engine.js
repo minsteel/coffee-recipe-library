@@ -149,6 +149,10 @@ function rulePrior(recipe, dripper, cond) {
   if (fam === "balanced" && cond.time === "short") s += 0.3;
   if (fam === "kalita-center" && cond.taste > 0) s += 0.5;
   if (cond.stomach === "sensitive" && (fam === "kalita-center" || fam === "4:6")) s += 0.3;
+  // 드리퍼 속도: 빠르면 산미·클린 계열, 느리면 단맛·바디 계열 레시피에 약간 가점
+  const speed = typeof dripper === "object" ? dripper.speed : null;
+  if (speed === "fast" && cond.taste < 0 && (fam === "clean" || fam === "4:6")) s += 0.2;
+  if (speed === "slow" && cond.taste > 0 && (fam === "kalita-center" || fam === "balanced" || fam === "4:6")) s += 0.2;
   if (recipe.status === "candidate") s -= 0.2;
   return s;
 }

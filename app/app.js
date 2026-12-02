@@ -168,11 +168,26 @@ function recommend() {
   }
   if (cond.stomach === "sensitive") notes.push("속이 예민하다고 해서 단맛 쪽으로 1칸, 온도 2°C 낮췄어요.");
   if (cond.taste !== Number(state.lastCond.taste) && cond.stomach !== "sensitive") notes.push("맛 방향을 보정했어요.");
+  const alt = speedHint(cond, dripper);
   view.innerHTML = `${notes.map(n => `<div class="notice">${esc(n)}</div>`).join("")}
+    ${alt ? `<div class="notice">${esc(alt.text)} <button class="btn small" id="switchDripper" style="margin-left:6px">${esc(alt.dripper.name)}로 바꾸기</button></div>` : ""}
     ${session.cards.map((x, i) => recipeCard(x, i)).join("")}
     <button class="btn ghost" id="back">조건 다시 고르기</button>`;
   view.querySelectorAll("[data-brew]").forEach(b => b.onclick = () => startBrew(Number(b.dataset.brew)));
   document.getElementById("back").onclick = renderToday;
+  const sw = document.getElementById("switchDripper");
+  if (sw) sw.onclick = () => { state.lastCond.dripper = alt.dripper.id; save(); recommend(); };
+}
+
+// 오늘 맛 방향과 드리퍼 속도가 어긋나면, 가진 드리퍼 중 더 맞는 걸 한 줄로 제안
+function speedHint(cond, current) {
+  const want = cond.taste < 0 ? "fast" : cond.taste > 0 ? "slow" : null;
+  if (!want || current.speed === want) return null;
+  const cand = state.equipment.drippers.find(d => d.id !== current.id && d.speed === want);
+  if (!cand) return null;
+  return { dripper: cand, text: want === "fast"
+    ? `산미를 살리려면 물이 빨리 빠지는 ${cand.name}도 잘 맞아요.`
+    : `단맛·바디를 원하면 물이 천천히 빠지는 ${cand.name}도 잘 맞아요.` };
 }
 
 function recipeCard(x, i) {
@@ -590,7 +605,7 @@ function renderSettings() {
   const eq = state.equipment;
   view.innerHTML = `<div class="card"><h2>드리퍼</h2>
       ${eq.drippers.map(d => `<div class="list-item" style="margin:8px 0"><div><b>${esc(d.name)}</b>
-        <div class="muted">${SHAPE_LABEL[d.base] || d.base}${d.grindOffsetUm ? ` · 분쇄 ${d.grindOffsetUm > 0 ? "+" : ""}${d.grindOffsetUm}µm` : ""}</div></div>
+        <div class="muted">${SHAPE_LABEL[d.shape] || ""} · ${SPEED_LABEL[d.speed] || "보통"}${d.grindOffsetUm ? ` · 분쇄 ${d.grindOffsetUm > 0 ? "+" : ""}${d.grindOffsetUm}µm` : ""}</div></div>
         <button class="btn small ghost" data-edit-d="${d.id}">수정</button></div>`).join("")}
       <button class="btn ghost" id="addDripper">+ 드리퍼 추가</button></div>
     <div class="card"><h2>그라인더</h2>
@@ -644,17 +659,34 @@ function renderSettings() {
 
 // ---------- 장비 (드리퍼·그라인더) ----------
 // 레시피는 기준 드리퍼 2종(A27=원뿔형, Kalita101=평바닥·사다리꼴) 기준. 새 드리퍼는 형태로 매핑하고 개별 분쇄 보정을 둔다.
-const SHAPE_LABEL = { A27: "원뿔형", Kalita101: "평바닥·사다리꼴" };
+const SHAPE_LABEL = { cone: "원뿔형", flat: "평바닥·사다리꼴" };
+const SPEED_LABEL = { fast: "빠름", normal: "보통", slow: "느림" };
+// 원뿔형·빠른 평바닥 → A27(원뿔형) 레시피, 느린/보통 평바닥·사다리꼴 → 칼리타 101 레시피
+const baseFor = d => (d.shape === "flat" && d.speed !== "fast" ? "Kalita101" : "A27");
+// 예전 데이터(base만 있음) → 형태·속도 채우기
+function normalizeDripper(d) {
+  const shape = d.shape || (d.base === "Kalita101" ? "flat" : "cone");
+  const speed = d.speed || (d.base === "Kalita101" ? "slow" : "normal");
+  const out = { grindOffsetUm: 0, ...d, shape, speed };
+  out.base = baseFor(out);
+  return out;
+}
 const DRIPPER_PRESETS = [
-  { name: "하리오 V60", base: "A27", grindOffsetUm: 0 },
-  { name: "칼리타 웨이브", base: "Kalita101", grindOffsetUm: 0 },
-  { name: "오리가미", base: "A27", grindOffsetUm: 0 },
-  { name: "케멕스", base: "A27", grindOffsetUm: 50 },
-  { name: "칼리타 102", base: "Kalita101", grindOffsetUm: 0 },
-  { name: "멜리타", base: "Kalita101", grindOffsetUm: 0 },
-  { name: "고노", base: "A27", grindOffsetUm: 0 },
-  { name: "하리오 스위치", base: "A27", grindOffsetUm: 0 },
-  { name: "클레버", base: "Kalita101", grindOffsetUm: 0 },
+  { name: "하리오 V60", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "하리오 네오", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "하리오 알파", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "UFO 드리퍼", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "오리가미", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "고노", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "하리오 스위치", shape: "cone", speed: "normal", grindOffsetUm: 0 },
+  { name: "케멕스", shape: "cone", speed: "slow", grindOffsetUm: 50 },
+  { name: "오레아 V4", shape: "flat", speed: "fast", grindOffsetUm: -25 },
+  { name: "에이프릴", shape: "flat", speed: "fast", grindOffsetUm: -25 },
+  { name: "타임모어 B75", shape: "flat", speed: "fast", grindOffsetUm: -25 },
+  { name: "칼리타 웨이브", shape: "flat", speed: "slow", grindOffsetUm: 0 },
+  { name: "칼리타 102", shape: "flat", speed: "slow", grindOffsetUm: 0 },
+  { name: "멜리타", shape: "flat", speed: "slow", grindOffsetUm: 0 },
+  { name: "클레버", shape: "flat", speed: "slow", grindOffsetUm: 0 },
 ];
 // 제조사 공개값 기준 (실제와 다르면 보정값을 고치면 됨)
 const GRINDER_PRESETS = [
@@ -664,10 +696,14 @@ const GRINDER_PRESETS = [
 ];
 
 function ensureEquipment() {
-  if (state.equipment?.drippers?.length && state.equipment?.grinders?.length) return;
+  if (state.equipment?.drippers?.length && state.equipment?.grinders?.length) {
+    state.equipment.drippers = state.equipment.drippers.map(normalizeDripper);
+    save();
+    return;
+  }
   const libD = library?.equipment?.drippers || {};
-  const drippers = Object.entries(libD).map(([id, d]) => ({ id, name: d.name, base: id, grindOffsetUm: 0 }));
-  if (!drippers.length) drippers.push({ id: "A27", name: "홀츠클로츠 A27", base: "A27", grindOffsetUm: 0 });
+  const drippers = Object.entries(libD).map(([id, d]) => normalizeDripper({ id, name: d.name, base: id, grindOffsetUm: 0 }));
+  if (!drippers.length) drippers.push(normalizeDripper({ id: "A27", name: "홀츠클로츠 A27", base: "A27" }));
   state.equipment = {
     drippers,
     grinders: [{ id: "Maverick2", name: "홀츠클로츠 더 매버릭 2.0", unit: "클릭", umPerStep: state.settings.umPerClick || 1000 / 220, calib: { steps: 220, um: 1000 } }],
@@ -678,7 +714,7 @@ function ensureEquipment() {
 
 function editDripper(id) {
   const eq = state.equipment;
-  const d = eq.drippers.find(x => x.id === id) || { id: "d-" + uid(), name: "", base: "A27", grindOffsetUm: 0 };
+  const d = normalizeDripper(eq.drippers.find(x => x.id === id) || { id: "d-" + uid(), name: "", shape: "cone", speed: "normal", grindOffsetUm: 0 });
   const isNew = !eq.drippers.some(x => x.id === d.id);
   const g = getGrinder();
   title.textContent = isNew ? "드리퍼 추가" : "드리퍼 수정";
@@ -686,8 +722,9 @@ function editDripper(id) {
     ${isNew ? `<div class="field"><label>목록에서 고르기</label><select id="preset"><option value="">직접 입력</option>
       ${DRIPPER_PRESETS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("")}</select></div>` : ""}
     <div class="field"><label>이름 *</label><input id="dName" value="${esc(d.name)}" placeholder="예: 하리오 V60 02"></div>
-    <h3>형태</h3>${seg("base", Object.entries(SHAPE_LABEL), d.base)}
-    <p class="muted">원뿔형은 A27, 평바닥·사다리꼴은 칼리타 101 레시피를 기준으로 추천해요.</p>
+    <h3>형태</h3>${seg("shape", Object.entries(SHAPE_LABEL), d.shape)}
+    <h3>추출 속도</h3>${seg("speed", Object.entries(SPEED_LABEL), d.speed)}
+    <p class="muted">물이 빨리 빠지면 산미·향이, 느리면 단맛·바디가 살아나요. 모르면 '보통'으로 두세요.</p>
     <div class="field"><label>분쇄 보정 <span id="offLbl"></span></label>
       <input type="range" min="-100" max="100" step="25" id="dOff" value="${d.grindOffsetUm}"></div>
     <p class="muted">물이 빨리 빠지는 드리퍼는 가늘게(−), 느린 드리퍼는 굵게(+). 모르면 0으로 두세요. 평가가 쌓이면 원두별로 자동 보정돼요.</p>
@@ -705,8 +742,9 @@ function editDripper(id) {
   if (preset) preset.onchange = () => {
     const p = DRIPPER_PRESETS[preset.value]; if (!p) return;
     document.getElementById("dName").value = p.name;
-    d.base = p.base;
-    view.querySelectorAll('[data-seg="base"] button').forEach(b => b.classList.toggle("on", b.dataset.v === p.base));
+    d.shape = p.shape; d.speed = p.speed;
+    view.querySelectorAll('[data-seg="shape"] button').forEach(b => b.classList.toggle("on", b.dataset.v === p.shape));
+    view.querySelectorAll('[data-seg="speed"] button').forEach(b => b.classList.toggle("on", b.dataset.v === p.speed));
     off.value = p.grindOffsetUm; paintOff();
   };
   document.getElementById("cancelD").onclick = renderSettings;
@@ -714,6 +752,7 @@ function editDripper(id) {
     d.name = document.getElementById("dName").value.trim();
     if (!d.name) return alert("이름을 입력해주세요");
     d.grindOffsetUm = Number(off.value);
+    d.base = baseFor(d);
     if (isNew) eq.drippers.push(d); else eq.drippers = eq.drippers.map(x => x.id === d.id ? d : x);
     save(); renderSettings();
   };
