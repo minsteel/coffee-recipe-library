@@ -75,3 +75,5 @@ details summary { color: var(--muted); font-size: 13px; }
 .icon-btn { background: none; border: 0; font-size: 18px; padding: 4px 6px; color: var(--muted); }
 .grind { background: #1f1814; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 14px; }
 .seg[data-seg=acidity] button, .seg[data-seg=sweetness] button { min-width: 0; padding: 10px 2px; font-size: 13px; }
+.roaster { font-size: 12px; color: var(--accent); letter-spacing: .02em; margin-bottom: 2px; }
+.notes { font-size: 13px; color: var(--text); margin-top: 4px; }

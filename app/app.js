@@ -190,6 +190,23 @@ function speedHint(cond, current) {
     : `단맛·바디를 원하면 물이 천천히 빠지는 ${cand.name}도 잘 맞아요.` };
 }
 
+const beanById = id => state.beans.find(b => b.id === id);
+const PROCESS_LABEL = { washed: "워시드", natural: "내추럴", honey: "허니", other: "기타 가공" };
+
+// 원두 이름 위에 로스터리, 아래에 배전도·로스팅일·원산지(구성)·가공·향미 노트
+function beanHeader(bean, compact = false) {
+  const age = daysSince(bean.roastDate);
+  const line1 = [ROAST_LABEL[bean.roast], bean.type === "blend" ? "블렌드" : null,
+    age !== null ? `로스팅 ${age}일차` : null,
+    bean.remaining_g !== "" && bean.remaining_g != null ? `남은 양 ${bean.remaining_g}g` : null].filter(Boolean);
+  const line2 = [bean.origin, PROCESS_LABEL[bean.process]].filter(Boolean);
+  return `${bean.roaster ? `<div class="roaster">${esc(bean.roaster)}</div>` : ""}
+    <h2>${esc(bean.name)}</h2>
+    <div class="muted">${line1.map(esc).join(" · ")}</div>
+    ${line2.length ? `<div class="muted">${line2.map(esc).join(" · ")}</div>` : ""}
+    ${bean.notes && !compact ? `<div class="notes">🍒 ${esc(bean.notes)}</div>` : ""}`;
+}
+
 function recipeCard(x, i) {
   const b = x.built, bean = x.bean, stats = x.pick.stats;
   const age = daysSince(bean.roastDate);
@@ -197,8 +214,7 @@ function recipeCard(x, i) {
   return `<div class="card">
     <div class="row between"><span class="pill ${i === 0 ? "new" : ""}">${esc(x.label)}</span>
       <span class="muted">${stats.n ? `내 평가 ${(stats.sum / stats.n).toFixed(1)}★ · ${stats.n}회` : "아직 평가 없음"}</span></div>
-    <h2>${esc(bean.name)}</h2>
-    <div class="muted">${ROAST_LABEL[bean.roast]}${age !== null ? ` · 로스팅 ${age}일차` : ""}</div>
+    ${beanHeader(bean)}
     <h3>${esc(b.name)} ${isNew ? '<span class="pill new">새 후보</span>' : ""}</h3>
     ${statsGrid(b)}
     ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 3).map(esc).join(" · ")}</div>` : ""}
@@ -303,7 +319,7 @@ function startBrew(i) {
   elapsed = 0;
   title.textContent = b.name;
   view.innerHTML = `<div class="card">
-    <h2>${esc(x.bean.name)}</h2>
+    ${beanHeader(x.bean, true)}
     ${statsGrid(b)}
     ${b.ice_g ? `<div class="notice">서버에 얼음 ${b.ice_g}g을 먼저 담아주세요.</div>` : ""}
     <div class="timer" id="clock">0:00</div>
@@ -369,7 +385,7 @@ function saveBrew(actualTime) {
   const bean = state.beans.find(b => b.id === x.bean.id);
   if (bean && bean.remaining_g !== "" && bean.remaining_g != null) bean.remaining_g = Math.max(0, Number(bean.remaining_g) - dose);
   const brew = {
-    id: uid(), date: new Date().toISOString(), beanId: x.bean.id, beanName: x.bean.name, roast: x.bean.roast,
+    id: uid(), date: new Date().toISOString(), beanId: x.bean.id, beanName: x.bean.name, roaster: x.bean.roaster || "", roast: x.bean.roast,
     cond: session.cond, built: x.built, actualTime_s: actualTime || null, rating: null,
   };
   state.history.unshift(brew);
@@ -591,7 +607,7 @@ function renderHistory() {
       `<div class="list-item"><span>${i + 1}. ${esc(x.name)}</span><span class="muted">${x.avg.toFixed(1)}★ · ${x.n}회</span></div>`).join("")}
       <p class="muted">평가가 적은 레시피는 3.5점 쪽으로 보정해 순위를 매겨요.</p></div>` : ""}
     ${state.history.map(h => `<div class="card">
-      <div class="row between"><b>${esc(h.beanName)}</b>
+      <div class="row between"><b>${h.roaster || beanById(h.beanId)?.roaster ? `<span class="muted">${esc(h.roaster || beanById(h.beanId).roaster)}</span> ` : ""}${esc(h.beanName)}</b>
         <span class="row"><span class="muted">${new Date(h.date).toLocaleDateString("ko-KR")}</span>
         <button class="icon-btn" data-del="${h.id}" aria-label="기록 삭제">🗑</button></span></div>
       <div class="muted">${esc(h.built.name)} · ${h.built.mode === "iced" ? "아이스" : "핫"} · ${h.built.temp_c}° · ${h.built.grind_clicks}${esc(h.built.grind_unit || "클릭")}${h.actualTime_s ? ` · ${mmss(h.actualTime_s)}` : ""}</div>
