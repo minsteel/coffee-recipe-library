@@ -231,7 +231,7 @@ function stepList(b, id) {
       <div class="step-top"><span>${mmss(p.t_s)} · ${stepLabel(k)} · ${esc(p.guide?.name || "")}</span>
       <span>+${p.amount_g}g → <b>${p.cumulative_g}g</b></span></div>
       ${p.guide ? `<div class="step-how">${esc(p.guide.pace)}<br>${p.guide.how.map(esc).join("<br>")}</div>` : ""}</li>`).join("")}
-    <li><div class="step-top"><span>${mmss(b.targetTime_s)} · 추출 완료 목표</span><span>${esc(b.finish ? "섞어서 따르기" : "")}</span></div></li></ul>`;
+    <li><div class="step-top"><span>${mmss(b.targetTime_s)} · 추출 완료 목표</span></div>${b.finish ? `<div class="step-how">${esc(b.finish)}</div>` : ""}</li></ul>`;
 }
 // 타이머 화면 상단: 지금 붓는 단계의 방법을 크게
 function howtoBox(p, k) {

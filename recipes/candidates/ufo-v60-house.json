@@ -1,0 +1,120 @@
+{
+  "id": "ufo-v60-house",
+  "name": "UFO 커피 V60 가이드",
+  "family": "roaster-ufo",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "UFO 커피 공식 브루가이드(V60). 진하게 4번 나눠 내린 뒤 물을 더해 농도를 맞추는 방식.",
+  "sources": [
+    {
+      "type": "web",
+      "title": "UFO Coffee Brew Guide — Hario V60",
+      "url": "https://ufocoffee.co.kr/brewguide/detail/64b6695f011c1ff2a5d84f8d",
+      "author": "UFO Coffee Company"
+    }
+  ],
+  "roaster": {
+    "id": "ufo",
+    "name": "UFO 커피",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 188,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 91,
+    "2": 91,
+    "3": 91,
+    "4": 91,
+    "5": 91
+  },
+  "grind_um_by_roast": {
+    "1": 700,
+    "2": 725,
+    "3": 750,
+    "4": 800,
+    "5": 825
+  },
+  "grind_estimated": true,
+  "grind_basis": "원문은 '핸드드립 분쇄도'로만 표기. 추출 시간 2:30으로 비슷한 F2 밸런스 4푸어(A27)의 배전도별 µm를 그대로 사용",
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 23,
+      "style": "bloom",
+      "note": "원문: 조금 더 부어도 괜찮아요"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 60,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 113,
+      "style": "spiral"
+    },
+    {
+      "t_s": 110,
+      "cumulative_g": 188,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 5,
+        "normal": 0,
+        "strong": -5
+      }
+    }
+  },
+  "targetTime_s": 150,
+  "finish": "추출 후 뜨거운 물 38~75g을 취향껏 더하기 (원문 20g 기준 50~100ml)",
+  "tags": [
+    "로스터",
+    "UFO",
+    "진하게+희석"
+  ],
+  "notes": "원문 20g/250g(1:12.5), 91°C, 0:00 30ml → 0:30 +50g → 1:10 +70g → 1:50 +100ml, 2:30 완료, 이후 물 50~100ml 추가. 15g으로 0.75배 축소. 아이스 버전(22g/250g, 얼음 위에 추출)은 얼음량이 없어 미채택. 맛 방향·농도 레버는 원문에 없어 F2와 같은 방식으로 붙임.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 23,
+      "2": 24,
+      "3": 25,
+      "4": 27,
+      "5": 28
+    },
+    "note": "추정값 (grind_basis 참고)"
+  }
+}

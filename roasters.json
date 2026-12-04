@@ -3,46 +3,157 @@
   "roasters": [
     {
       "id": "ufo",
-      "name": "UFO",
-      "aliases": ["UFO", "유에프오", "UFO 드리퍼", "UFO dripper"],
-      "kind": "드리퍼 브랜드(80° 원뿔형). 원두보다는 드리퍼용 레시피를 공유",
-      "search": ["UFO dripper recipe", "UFO 드리퍼 레시피", "UFO dripper Comandante"],
-      "channels": []
+      "name": "UFO 커피",
+      "aliases": [
+        "UFO",
+        "유에프오",
+        "유에프오커피",
+        "UFO 커피",
+        "UFO 커피로스터스",
+        "UFO Coffee",
+        "UFO Coffee Company",
+        "유에프오커피컴퍼니"
+      ],
+      "kind": "로스터리 (매장 없이 원두 도매·소매)",
+      "search": [
+        "UFO 커피 브루가이드",
+        "유에프오커피 레시피",
+        "UFO coffee company brew guide",
+        "UFO 커피로스터스 핸드드립"
+      ],
+      "channels": [
+        {
+          "type": "web",
+          "url": "https://ufocoffee.co.kr/brewguide"
+        }
+      ]
     },
     {
       "id": "fritz",
       "name": "프릳츠",
-      "aliases": ["프릳츠", "프릳츠커피컴퍼니", "Fritz", "Fritz Coffee Company"],
-      "search": ["프릳츠 핸드드립 레시피", "프릳츠 브루잉 가이드", "Fritz coffee company brew guide"],
+      "aliases": [
+        "프릳츠",
+        "프릳츠커피컴퍼니",
+        "Fritz",
+        "Fritz Coffee Company"
+      ],
+      "search": [
+        "프릳츠 핸드드립 레시피",
+        "프릳츠 브루잉 가이드",
+        "Fritz coffee company brew guide"
+      ],
       "channels": []
     },
     {
       "id": "momos",
       "name": "모모스",
-      "aliases": ["모모스", "모모스커피", "Momos", "Momos Coffee"],
-      "search": ["모모스커피 브루잉 레시피", "모모스 핸드드립 레시피", "Momos coffee brew recipe"],
+      "aliases": [
+        "모모스",
+        "모모스커피",
+        "Momos",
+        "Momos Coffee"
+      ],
+      "search": [
+        "모모스커피 브루잉 레시피",
+        "모모스 핸드드립 레시피",
+        "Momos coffee brew recipe"
+      ],
       "channels": []
     },
     {
       "id": "porti",
       "name": "Porti",
-      "aliases": ["Porti", "포르티", "포티", "Porti Coffee"],
-      "search": ["포르티 커피 레시피", "Porti coffee 브루잉", "포르티 로스터스"],
+      "aliases": [
+        "Porti",
+        "포르티",
+        "포티",
+        "Porti Coffee"
+      ],
+      "search": [
+        "포르티 커피 레시피",
+        "Porti coffee 브루잉",
+        "포르티 로스터스"
+      ],
       "channels": []
     },
     {
       "id": "biroso",
       "name": "비로소",
-      "aliases": ["비로소", "비로소커피", "Biroso"],
-      "search": ["비로소 커피 레시피", "비로소커피 핸드드립", "비로소 로스터리"],
+      "aliases": [
+        "비로소",
+        "비로소커피",
+        "Biroso"
+      ],
+      "search": [
+        "비로소 커피 레시피",
+        "비로소커피 핸드드립",
+        "비로소 로스터리"
+      ],
       "channels": []
     },
     {
       "id": "clarimento",
       "name": "클라리멘토",
-      "aliases": ["클라리멘토", "클레멘토", "Clarimento", "라운지 클라리멘토"],
-      "search": ["클라리멘토 레시피", "Clarimento 브루잉", "clarimento recipe"],
-      "channels": [{"type": "instagram", "url": "https://www.instagram.com/clarimento/"}]
+      "aliases": [
+        "클라리멘토",
+        "클레멘토",
+        "Clarimento",
+        "라운지 클라리멘토"
+      ],
+      "search": [
+        "클라리멘토 레시피",
+        "Clarimento 브루잉",
+        "clarimento recipe"
+      ],
+      "channels": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/clarimento/"
+        }
+      ]
+    }
+  ],
+  "aggregators": [
+    {
+      "id": "unspecialty",
+      "name": "언스페셜티 / 안스타 유튜브",
+      "note": "여러 로스터·바리스타 레시피를 소개. '월픽'은 한 달간 한 로스터를 소개하며 그 로스터의 핸드드립 레시피를 함께 공개",
+      "channels": [
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/playlist?list=PLx6XyrAlXV0Sno0IOz1Fd7Vz4xc1Z5hbL",
+          "title": "[브루잉 레시피] 재생목록"
+        },
+        {
+          "type": "web",
+          "url": "https://unspecialty.com",
+          "title": "언스페셜티 몰(월픽)"
+        },
+        {
+          "type": "web",
+          "url": "https://community.unspecialty.com",
+          "title": "언스페셜티 커뮤니티"
+        }
+      ],
+      "search": [
+        "안스타 핸드드립 레시피",
+        "안스타 월픽 레시피",
+        "언스페셜티 월픽 브루잉 레시피"
+      ]
+    },
+    {
+      "id": "koke",
+      "name": "코케 홈카페",
+      "note": "로스터별 원두 상세 페이지 (UFO 커피로스터스 등). 상세에 추출 가이드가 있으면 채택",
+      "channels": [
+        {
+          "type": "web",
+          "url": "https://www.koke.kr"
+        }
+      ],
+      "search": [
+        "코케 <로스터> 원두 추출 가이드"
+      ]
     }
   ]
 }
