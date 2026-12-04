@@ -1,0 +1,48 @@
+{
+  "_comment": "자주 사는 로스터. 주간 수집 작업이 여기 있는 로스터의 공식 레시피를 먼저 찾는다. channels는 확인된 공식 채널만 기록(수집 작업이 찾으면 추가).",
+  "roasters": [
+    {
+      "id": "ufo",
+      "name": "UFO",
+      "aliases": ["UFO", "유에프오", "UFO 드리퍼", "UFO dripper"],
+      "kind": "드리퍼 브랜드(80° 원뿔형). 원두보다는 드리퍼용 레시피를 공유",
+      "search": ["UFO dripper recipe", "UFO 드리퍼 레시피", "UFO dripper Comandante"],
+      "channels": []
+    },
+    {
+      "id": "fritz",
+      "name": "프릳츠",
+      "aliases": ["프릳츠", "프릳츠커피컴퍼니", "Fritz", "Fritz Coffee Company"],
+      "search": ["프릳츠 핸드드립 레시피", "프릳츠 브루잉 가이드", "Fritz coffee company brew guide"],
+      "channels": []
+    },
+    {
+      "id": "momos",
+      "name": "모모스",
+      "aliases": ["모모스", "모모스커피", "Momos", "Momos Coffee"],
+      "search": ["모모스커피 브루잉 레시피", "모모스 핸드드립 레시피", "Momos coffee brew recipe"],
+      "channels": []
+    },
+    {
+      "id": "porti",
+      "name": "Porti",
+      "aliases": ["Porti", "포르티", "포티", "Porti Coffee"],
+      "search": ["포르티 커피 레시피", "Porti coffee 브루잉", "포르티 로스터스"],
+      "channels": []
+    },
+    {
+      "id": "biroso",
+      "name": "비로소",
+      "aliases": ["비로소", "비로소커피", "Biroso"],
+      "search": ["비로소 커피 레시피", "비로소커피 핸드드립", "비로소 로스터리"],
+      "channels": []
+    },
+    {
+      "id": "clarimento",
+      "name": "클라리멘토",
+      "aliases": ["클라리멘토", "클레멘토", "Clarimento", "라운지 클라리멘토"],
+      "search": ["클라리멘토 레시피", "Clarimento 브루잉", "clarimento recipe"],
+      "channels": [{"type": "instagram", "url": "https://www.instagram.com/clarimento/"}]
+    }
+  ]
+}

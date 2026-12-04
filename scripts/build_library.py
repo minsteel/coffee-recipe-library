@@ -16,6 +16,8 @@ REQUIRED = ["id", "name", "family", "status", "version", "mode", "drippers",
             "grind_um_by_roast", "pours", "levers", "targetTime_s", "sources"]
 STATUSES = {"seed", "candidate", "active", "retired"}
 DRIPPERS = set(json.loads((ROOT / "equipment.json").read_text())["drippers"])
+ROASTERS = json.loads((ROOT / "roasters.json").read_text())["roasters"]
+ROASTER_IDS = {x["id"] for x in ROASTERS}
 
 
 COMANDANTE_UM = 30  # 코만단테 C40 1클릭 ≈ 30µm
@@ -78,6 +80,16 @@ def validate(r, path):
             um = r["grind_um_by_roast"].get(k)
             if um is not None and abs(c * per - um) > per:
                 errs.append(f"grind_ref roast {k}: {c} clicks x {per} != {um}um")
+    ro = r.get("roaster")
+    if ro is not None:
+        if ro.get("id") not in ROASTER_IDS:
+            errs.append(f"roaster id {ro.get('id')} not in roasters.json")
+        if not isinstance(ro.get("beans", []), list):
+            errs.append("roaster.beans must be a list")
+    if r.get("grind_estimated") and not r.get("grind_basis"):
+        errs.append("grind_estimated needs grind_basis (what the estimate was based on)")
+    if r.get("grind_estimated") and not ro:
+        errs.append("grind_estimated is only allowed for roaster recipes")
     if path.stem != r["id"]:
         errs.append(f"file name must equal id ({r['id']})")
     return errs
@@ -109,6 +121,7 @@ def main():
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "equipment": json.loads((ROOT / "equipment.json").read_text()),
+        "roasters": ROASTERS,
         "recipes": recipes,
     }
     (ROOT / "library.json").write_text(json.dumps(lib, ensure_ascii=False, indent=2) + "\n")

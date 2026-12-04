@@ -157,3 +157,23 @@ console.log("blend profile tests passed");
   assert.ok(ice.pours.at(-1).guide.how.some(t => t.includes("얼음잔")));
 }
 console.log("pour guide ok");
+
+// 로스터 레시피 매칭
+{
+  const { roasterOf, roasterMatch } = await import("../app/engine.js");
+  const fr = { ...R("F2-balanced-4pour"), id: "fritz-test", status: "candidate", roaster: { id: "fritz", name: "프릳츠", beans: ["올드독"] } };
+  const lib2 = { ...lib, recipes: [...lib.recipes, fr] };
+  assert.equal(roasterOf({ roaster: "프릳츠 커피 컴퍼니" }, lib2)?.id, "fritz");
+  assert.equal(roasterOf({ roaster: "Momos Coffee" }, lib2)?.id, "momos");
+  assert.equal(roasterOf({ roaster: "클레멘토" }, lib2)?.id, "clarimento");
+  assert.equal(roasterOf({ roaster: "테라로사" }, lib2), null);
+  assert.equal(roasterMatch(fr, { name: "올드독 블렌드", roaster: "프릳츠" }, lib2), "bean");
+  assert.equal(roasterMatch(fr, { name: "에티오피아", roaster: "Fritz" }, lib2), "roaster");
+  assert.equal(roasterMatch(fr, { name: "올드독", roaster: "모모스" }, lib2), null);
+  const fb = { ...bean, roast: 3, name: "올드독", roaster: "프릳츠" };
+  const p = pickRecipes(lib2, fb, "A27", base, state0, () => 0.9);
+  assert.equal(p.main.recipe.id, "fritz-test", "로스터 레시피가 1순위");
+  const other = pickRecipes(lib2, { ...fb, roaster: "테라로사" }, "A27", base, state0, () => 0.9);
+  assert.notEqual(other.main.recipe.id, "fritz-test");
+}
+console.log("roaster match ok");

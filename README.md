@@ -11,6 +11,7 @@
 ## 구조
 ```
 equipment.json          보유 장비 (A27, 칼리타 101, 매버릭 2.0)
+roasters.json           자주 사는 로스터 (로스터 레시피 우선 수집·추천)
 recipes/seed/           초기 레시피 5종 (F1~F5)
 recipes/candidates/     주간 수집으로 들어온 후보
 recipes/active/         평가로 검증된 레시피

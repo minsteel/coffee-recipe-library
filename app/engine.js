@@ -157,6 +157,24 @@ function rulePrior(recipe, dripper, cond) {
   return s;
 }
 
+// ---------- 로스터 레시피 매칭 ----------
+// 원두의 로스터(직접 입력한 글자)와 레시피의 로스터를 별칭으로 맞춘다.
+const norm = s => String(s || "").toLowerCase().replace(/커피컴퍼니|커피|로스터스|로스터리|coffee|company|roasters?|roastery|[\s\-_.·]/g, "");
+export function roasterOf(bean, library) {
+  const b = norm(bean?.roaster);
+  if (!b) return null;
+  return (library?.roasters || []).find(r => [r.name, ...(r.aliases || [])].map(norm).some(a => a && (b === a || b.includes(a) || a.includes(b)))) || null;
+}
+// "bean" = 이 원두 전용 레시피, "roaster" = 같은 로스터 레시피, null = 무관
+export function roasterMatch(recipe, bean, library) {
+  if (!recipe.roaster) return null;
+  const ro = roasterOf(bean, library);
+  if (!ro || ro.id !== recipe.roaster.id) return null;
+  const name = norm(bean.name);
+  return (recipe.roaster.beans || []).some(k => norm(k) && name.includes(norm(k))) ? "bean" : "roaster";
+}
+const ROASTER_BONUS = { bean: 1.5, roaster: 1.0 };
+
 // rng 주입 가능 (테스트용)
 export function pickRecipes(library, bean, dripper, cond, state, rng = Math.random) {
   const dripperId = resolveDripper(dripper).id;
@@ -164,7 +182,8 @@ export function pickRecipes(library, bean, dripper, cond, state, rng = Math.rand
   if (!list.length) return { main: null, alt: null, explore: false };
   const scored = list.map(r => {
     const stats = contextStats(state, contextKey(r.id, dripperId, bean.roast, cond.taste));
-    return { recipe: r, stats, score: bayesScore(stats) + rulePrior(r, dripper, cond) };
+    const match = roasterMatch(r, bean, library);
+    return { recipe: r, stats, match, score: bayesScore(stats) + rulePrior(r, dripper, cond) + (ROASTER_BONUS[match] || 0) };
   }).sort((a, b) => b.score - a.score);
   const main = scored[0];
   let alt = scored[1] || null;
@@ -274,6 +293,8 @@ export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
     taste,
     strength,
     finish: recipe.finish || "",
+    roasterName: recipe.roaster?.name || "",
+    grindEstimated: !!recipe.grind_estimated,
   };
 }
 
