@@ -462,27 +462,30 @@ function editBean(id) {
   const slider = (k, l) => `<div class="field"><label>${l} <span id="${k}Lbl">${bean[k] ?? "자동"}</span></label>
     <input type="range" min="0" max="5" step="1" id="${k}" value="${bean[k] ?? 0}"></div>`;
   view.innerHTML = `<div class="card">
-    <h2>📷 사진으로 입력</h2>
-    <p class="muted">원두 봉투 앞·뒤·라벨을 최대 3장까지. 한 장만 있어도 돼요.</p>
+    <h2>① 기본 정보</h2>
+    <p class="muted">봉투 사진(최대 3장)에서 로스터·원두 이름·로스팅일만 읽어요. 직접 써도 돼요.</p>
     <div class="photos" id="photos"></div>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
-    <div class="row"><button class="btn ghost" id="addPhoto">사진 찍기 / 선택</button>
-      <button class="btn" id="scan" disabled>정보 읽기</button></div>
-    <div class="muted" id="scanStatus" style="margin-top:8px">${state.settings.aiKey ? "AI 인식 사용 중" : "폰 안에서 글자를 읽어요 (무료). 설정에서 AI 인식을 켜면 더 정확해요."}</div>
+    <div class="row"><button class="btn ghost" id="addPhoto">📷 사진 찍기 / 선택</button>
+      <button class="btn" id="scan" disabled>사진 읽기</button></div>
+    <div class="muted" id="scanStatus" style="margin-top:8px"></div>
+    <div class="field"><label>로스터</label><input id="roaster" value="${esc(bean.roaster)}" placeholder="예: 모모스커피"></div>
+    <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프 코체레 / 하우스 블렌드"></div>
+    <div class="field"><label>로스팅일 *</label><input type="date" id="roastDate" value="${esc(bean.roastDate)}">
+      <div class="seg" style="margin-top:6px" id="dateQuick"><button type="button" data-d="0">오늘</button><button type="button" data-d="1">어제</button><button type="button" data-d="2">그저께</button><button type="button" data-d="7">일주일 전</button></div></div>
+    <div class="field"><label>남은 양 (g) — 비우면 차감 안 함</label><input type="number" inputmode="numeric" id="remaining_g" value="${esc(bean.remaining_g)}"></div>
   </div>
   <div class="card">
+    <h2>② 세부 정보</h2>
+    <button class="btn" id="lookup">🔎 인터넷에서 찾아 채우기</button>
+    <div class="muted" id="lookupStatus" style="margin-top:8px">${state.settings.aiKey ? "로스터·이름으로 로스터리 상품 페이지 등을 찾아 원산지·가공·컵노트를 채워요." : "설정에 Claude API 키를 넣으면 자동으로 찾아 채워요. 지금은 검색 페이지를 열어드려요."}</div>
     <h3>종류</h3>${seg("type", [["single", "싱글 오리진"], ["blend", "블렌드"]], bean.type || "single")}
-    <div class="field"><label>이름 *</label><input id="name" value="${esc(bean.name)}" placeholder="예: 에티오피아 예가체프 / 하우스 블렌드"></div>
     <h3>배전도 *</h3>${seg("roast", Object.entries(ROAST_LABEL).map(([k, v]) => [k, v.replace("미디엄 ", "M.")]), bean.roast)}
-    <div class="field"><label>로스팅일 *</label><input type="date" id="roastDate" value="${esc(bean.roastDate)}"></div>
-    <div class="field"><label>남은 양 (g) — 비우면 차감 안 함</label><input type="number" inputmode="numeric" id="remaining_g" value="${esc(bean.remaining_g)}"></div>
-    <h3>선택 입력</h3>
-    <div class="field"><label>로스터</label><input id="roaster" value="${esc(bean.roaster)}"></div>
     <div class="field"><label id="originLbl">${bean.type === "blend" ? "구성 (국가·비율)" : "원산지"}</label><input id="origin" value="${esc(bean.origin)}" placeholder="${bean.type === "blend" ? "예: 브라질 60%, 에티오피아 40%" : "예: 에티오피아"}"></div>
     <h3>가공 방식</h3>${seg("process", [["washed", "워시드"], ["natural", "내추럴"], ["honey", "허니"], ["other", "기타"]], bean.process)}
+    <div class="field"><label>향미 노트</label><input id="notes" value="${esc(bean.notes)}" placeholder="자스민, 베리, 초콜릿"></div>
     <p class="muted">맛 슬라이더를 0에 두면 배전도 기본값을 써요.</p>
     ${slider("acidity", "산미")}${slider("sweetness", "단맛")}${slider("body", "바디")}
-    <div class="field"><label>향미 노트</label><input id="notes" value="${esc(bean.notes)}" placeholder="자스민, 베리, 초콜릿"></div>
     <button class="btn" id="saveBean">저장</button>
     ${isNew ? "" : '<button class="btn danger" id="delBean">삭제</button>'}
     <button class="btn ghost" id="cancel">취소</button></div>`;
@@ -497,7 +500,15 @@ function editBean(id) {
     el.oninput = () => { document.getElementById(k + "Lbl").textContent = el.value === "0" ? "자동" : el.value; };
   }
   document.getElementById("cancel").onclick = renderBeans;
+  document.getElementById("dateQuick").onclick = e => {
+    const b = e.target.closest("[data-d]"); if (!b) return;
+    const d = new Date(); d.setDate(d.getDate() - Number(b.dataset.d));
+    const el = document.getElementById("roastDate");
+    el.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    el.classList.add("filled");
+  };
   bindPhotoScan(bean);
+  bindLookup(bean);
   document.getElementById("saveBean").onclick = () => {
     const v = k => document.getElementById(k).value.trim();
     bean.name = v("name");
@@ -553,14 +564,18 @@ function bindPhotoScan(bean) {
     try {
       const { scanBean } = await import("./photoScan.js");
       const res = await scanBean(photos.map(p => p.file), state.settings, msg => { status.textContent = msg; });
-      const found = applyBeanFields(bean, res.fields);
-      const missing = ["name", "roast", "roastDate"].filter(k => !found.includes(k));
+      // 키가 있으면 사진에서는 기본 정보만 쓰고 세부 정보는 인터넷 검색으로 채운다
+      const BASIC = ["name", "roaster", "roastDate", "remaining_g", "type"];
+      const fields = state.settings.aiKey ? Object.fromEntries(Object.entries(res.fields).filter(([k]) => BASIC.includes(k))) : res.fields;
+      const found = applyBeanFields(bean, fields);
+      const missing = ["roaster", "name", "roastDate"].filter(k => !found.includes(k));
       status.innerHTML = found.length
         ? `<span style="color:var(--accent2)">${res.fields.type === "blend" ? "🔀 블렌드로 인식했어요. " : res.fields.type === "single" ? "📍 싱글 오리진으로 인식했어요. " : ""}✓ ${res.method === "ai" ? "AI로" : "글자 인식으로"} ${found.map(k => FIELD_LABEL[k]).join(", ")} 항목을 채웠어요.</span>
            ${missing.length ? `<br>${missing.map(k => FIELD_LABEL[k]).join(", ")}은(는) 못 찾았어요. 직접 입력해주세요.` : ""}
-           <br>확인 후 저장을 눌러주세요.`
+           <br>${state.settings.aiKey ? "이어서 ② 세부 정보를 인터넷에서 찾아요…" : "확인 후 저장을 눌러주세요."}`
         : "글자를 거의 못 읽었어요. 라벨이 정면으로 크게 나오게 다시 찍어보세요.";
       if (res.rawText) status.innerHTML += `<details style="margin-top:6px"><summary>읽은 글자 보기</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(res.rawText)}</pre></details>`;
+      if (state.settings.aiKey && document.getElementById("name").value.trim()) document.getElementById("lookup").click();
     } catch (e) {
       status.textContent = "인식 실패: " + e.message;
     } finally {
@@ -568,6 +583,39 @@ function bindPhotoScan(bean) {
     }
   };
   paint();
+}
+
+// ② 로스터·이름으로 인터넷에서 세부 정보 찾기
+const DETAIL_FIELDS = ["type", "roast", "origin", "process", "notes", "acidity", "sweetness", "body"];
+function bindLookup(bean) {
+  const btn = document.getElementById("lookup");
+  const status = document.getElementById("lookupStatus");
+  btn.onclick = async () => {
+    const roaster = document.getElementById("roaster").value.trim();
+    const name = document.getElementById("name").value.trim();
+    if (!name) { status.textContent = "원두 이름을 먼저 넣어주세요."; return; }
+    if (!state.settings.aiKey) {
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(`${roaster} ${name} 원두 컵노트 가공`)}`, "_blank");
+      status.textContent = "검색 결과를 보고 아래 칸을 채워주세요. 자동으로 채우려면 설정에 API 키를 넣으세요.";
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const { webLookup } = await import("./photoScan.js");
+      const res = await webLookup(roaster, name, state.settings.aiKey, msg => { status.textContent = msg; });
+      const fields = Object.fromEntries(Object.entries(res.fields).filter(([k]) => DETAIL_FIELDS.includes(k)));
+      const found = applyBeanFields(bean, fields);
+      status.innerHTML = found.length
+        ? `<span style="color:var(--accent2)">✓ ${found.map(k => FIELD_LABEL[k]).join(", ")} 항목을 채웠어요.</span>${res.matched ? ` <span class="muted">(${esc(res.matched)})</span>` : ""}
+           ${res.sources.length ? `<div style="margin-top:6px">출처: ${res.sources.slice(0, 3).map(u => `<a href="${esc(u.url)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(u.title || new URL(u.url).hostname)}</a>`).join(" · ")}</div>` : ""}
+           <div>확인 후 저장을 눌러주세요.</div>`
+        : `이 원두 정보를 찾지 못했어요. 로스터·이름을 봉투 표기 그대로 넣어 다시 시도하거나 직접 입력해주세요.`;
+    } catch (e) {
+      status.textContent = "검색 실패: " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
 }
 
 // 인식 결과를 폼에 반영하고, 채운 항목 목록을 돌려줌
@@ -651,8 +699,8 @@ function renderSettings() {
     <div class="card"><h2>레시피 라이브러리</h2>
       <div class="muted">${library.recipes.length}개 · 기본 ${counts.seed || 0} · 검증 ${counts.active || 0} · 후보 ${counts.candidate || 0}${library.generatedAt ? `<br>갱신 ${new Date(library.generatedAt).toLocaleString("ko-KR")}` : ""}</div>
       <button class="btn" id="refresh">지금 새로 받기</button></div>
-    <div class="card"><h2>AI 사진 인식 (선택)</h2>
-      <p class="muted">원두 사진을 더 정확하게 읽어요. Anthropic API 키가 필요하고 사용한 만큼 요금이 나가요.
+    <div class="card"><h2>AI 인식 · 인터넷 검색 (선택)</h2>
+      <p class="muted">원두 사진을 정확하게 읽고, 로스터·이름으로 인터넷에서 원산지·가공·컵노트를 찾아 채워요. 검색은 한 번에 최대 4회 (회당 약 $0.01 + 사용량). Anthropic API 키가 필요하고 사용한 만큼 요금이 나가요.
       키는 이 폰에만 저장되고 사진은 인식할 때만 Anthropic으로 전송돼요. 비워두면 무료 글자 인식을 써요.</p>
       <div class="field"><label>API 키 ${s.aiKey ? "(저장됨)" : ""}</label>
       <input type="password" id="aiKey" placeholder="sk-ant-..." value="" autocomplete="off"></div>

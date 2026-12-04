@@ -164,3 +164,62 @@ export async function scanBean(files, settings, onProgress) {
   }
   return ocrScan(files, onProgress);
 }
+
+// ---------- 인터넷에서 세부 정보 찾기 (Claude API + 웹 검색) ----------
+export const LOOKUP_MODEL = "claude-haiku-5-5";
+const LOOKUP_PROMPT = (roaster, name) => `원두 정보를 인터넷에서 찾아주세요.
+로스터리: ${roaster || "(모름)"}
+원두 이름: ${name}
+
+1) 로스터리 공식 상품 페이지나 판매 페이지(스마트스토어 등)를 먼저 찾고, 없으면 신뢰할 만한 리뷰·쇼핑몰을 참고하세요.
+2) 같은 로스터리의 같은 원두인지 확인하세요. 확신이 없으면 해당 항목은 null.
+3) 아래 JSON 하나로만 답하세요. 모든 값은 한국어 (국가·지역·품종은 한국에서 쓰는 한글 표기).
+{
+ "matched": "찾은 상품명 (로스터리 포함)",
+ "type": "single | blend",
+ "roast": "배전도 1(라이트)~5(다크) 숫자. 로스터 표기(약배전/라이트 등)를 기준",
+ "origin": "싱글: 국가 (지역·농장 포함 가능) / 블렌드: '브라질 60%, 에티오피아 40%' 형식",
+ "process": "washed | natural | honey | other",
+ "notes": "컵노트, 쉼표 구분",
+ "acidity": "산미 1~5 또는 null (로스터 표기가 있으면 그 값)",
+ "sweetness": "단맛 1~5 또는 null",
+ "body": "바디 1~5 또는 null"
+}`;
+
+export async function webLookup(roaster, name, apiKey, onProgress = () => {}) {
+  onProgress("인터넷에서 원두 정보를 찾는 중… (10~30초)");
+  const messages = [{ role: "user", content: LOOKUP_PROMPT(roaster, name) }];
+  const tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 4,
+    user_location: { type: "approximate", country: "KR", timezone: "Asia/Seoul" } }];
+  const content = [];
+  // 검색이 길어지면 API가 pause_turn으로 끊어 보내므로 이어서 요청 (최대 3번)
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({ model: LOOKUP_MODEL, max_tokens: 1500, messages, tools }),
+    });
+    if (!res.ok) throw new Error(res.status === 401 ? "API 키가 올바르지 않아요" : `검색 실패 (${res.status})`);
+    const data = await res.json();
+    content.push(...(data.content || []));
+    if (data.stop_reason !== "pause_turn") break;
+    onProgress("검색 결과를 더 살펴보는 중…");
+    messages.push({ role: "assistant", content: data.content });
+  }
+  const text = content.filter(c => c.type === "text").map(c => c.text).join("");
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0 || end < start) return { fields: {}, sources: [], matched: "" };
+  const json = JSON.parse(text.slice(start, end + 1));
+  // 출처: 답에 인용된 페이지 우선, 없으면 검색 결과 상위
+  const cited = content.flatMap(c => c.citations || []).map(c => ({ url: c.url, title: c.title }));
+  const searched = content.filter(c => c.type === "web_search_tool_result" && Array.isArray(c.content))
+    .flatMap(c => c.content).map(r => ({ url: r.url, title: r.title }));
+  const seen = new Set();
+  const sources = [...cited, ...searched].filter(s => s.url && !seen.has(s.url) && seen.add(s.url));
+  return { fields: cleanAi(json), sources, matched: typeof json.matched === "string" ? json.matched : "" };
+}
