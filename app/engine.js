@@ -298,6 +298,7 @@ export function buildRecipe(recipe, bean, dripper, cond, grinder, adjust) {
     finish: recipe.finish || "",
     roasterName: recipe.roaster?.name || "",
     grindEstimated: !!recipe.grind_estimated,
+    poursEstimated: !!recipe.pours_estimated,
   };
 }
 

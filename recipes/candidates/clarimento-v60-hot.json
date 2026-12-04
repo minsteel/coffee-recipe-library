@@ -1,0 +1,113 @@
+{
+  "id": "clarimento-v60-hot",
+  "name": "클라리멘토 V60 핫",
+  "family": "roaster-clarimento",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "언스페셜티 12월 월픽 영상의 클라리멘토 V60 핫 레시피. 굵은 분쇄(950~1000µm), 92°C, 2:30 내외.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "클라리멘토의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 07:14 하리오 V60 핫 브루잉",
+      "url": "https://youtu.be/7JdfsFXH5fM",
+      "author": "언스페셜티 / 클라리멘토 (2026-11-30, 사용자가 영상에서 확인)"
+    }
+  ],
+  "roaster": {
+    "id": "clarimento",
+    "name": "클라리멘토",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 234,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 92,
+    "2": 92,
+    "3": 92,
+    "4": 92,
+    "5": 92
+  },
+  "grind_um_by_roast": {
+    "1": 975,
+    "2": 975,
+    "3": 975,
+    "4": 975,
+    "5": 975
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 38,
+      "style": "bloom"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 136,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 234,
+      "style": "spiral"
+    }
+  ],
+  "pours_estimated": true,
+  "pour_basis": "영상 수치 중 붓는 시간·양은 아직 미확인. 뜸 40초 + 2번 균등 푸어 구조로 임시 배분 (총량·시간은 영상 값)",
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 5,
+        "normal": 0,
+        "strong": -5
+      }
+    }
+  },
+  "targetTime_s": 150,
+  "tags": [
+    "로스터",
+    "클라리멘토",
+    "굵은분쇄"
+  ],
+  "notes": "영상 원문: 원두 16g, 물 250g(1:15.6), 92°C, 분쇄 950~1000µm, 2:30 내외. 15g으로 0.9375배 축소(물 234g). 분쇄는 중간값 975µm. 맛 방향·농도 레버는 원문에 없어 다른 레시피와 같은 방식.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 32,
+      "2": 32,
+      "3": 32,
+      "4": 32,
+      "5": 32
+    },
+    "note": "영상 975µm ÷ 30 ≈ 32클릭"
+  }
+}

@@ -250,6 +250,7 @@ function statsGrid(b) {
   </div>
   ${grindLine(b)}
   ${b.grindEstimated ? '<div class="muted">⚠ 분쇄 추정값 — 처음엔 추출 시간을 보고 조정하세요</div>' : ""}
+  ${b.poursEstimated ? '<div class="muted">⚠ 붓는 시간·양은 임시 배분 — 총 물량·온도·분쇄·목표 시간은 원문 값</div>' : ""}
   <div class="muted">${TASTE_LABEL[b.taste]} · ${STRENGTH_LABEL[b.strength]} · 목표 ${mmss(b.targetTime_s)} · ${esc(dripperName(b.dripperId))}${b.grinderName ? ` · ${esc(b.grinderName)}` : ""}</div>`;
 }
 

@@ -92,6 +92,8 @@ def validate(r, path):
         errs.append("grind_estimated needs grind_basis (what the estimate was based on)")
     if r.get("grind_estimated") and not ro:
         errs.append("grind_estimated is only allowed for roaster recipes")
+    if r.get("pours_estimated") and not r.get("pour_basis"):
+        errs.append("pours_estimated needs pour_basis")
     if path.stem != r["id"]:
         errs.append(f"file name must equal id ({r['id']})")
     return errs

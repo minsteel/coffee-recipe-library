@@ -178,16 +178,15 @@ console.log("pour guide ok");
 }
 console.log("roaster match ok");
 
-// 가공 방식별 로스터 레시피
+// 가공 방식별 로스터 레시피 (합성 레시피로 테스트)
 {
-  const nat = R("clarimento-natural-2pour"), wash = R("clarimento-washed-2pour");
-  const b = { ...bean, roast: 2, name: "에티오피아", roaster: "클라리멘토" };
-  const pn = pickRecipes(lib, { ...b, process: "natural" }, "A27", base, state0, () => 0.9);
-  assert.equal(pn.main.recipe.id, nat.id); assert.equal(pn.main.match, "process");
-  const pw = pickRecipes(lib, { ...b, process: "washed" }, "A27", base, state0, () => 0.9);
-  assert.equal(pw.main.recipe.id, wash.id);
   const { roasterMatch } = await import("../app/engine.js");
+  const nat = { ...R("clarimento-v60-hot"), id: "nat-test", roaster: { id: "clarimento", name: "클라리멘토", beans: [], process: ["natural"] } };
+  const b = { ...bean, roast: 2, name: "에티오피아", roaster: "클라리멘토" };
+  assert.equal(roasterMatch(nat, { ...b, process: "natural" }, lib), "process");
   assert.equal(roasterMatch(nat, { ...b, process: "washed" }, lib), null);
   assert.equal(roasterMatch(nat, { ...b, process: "" }, lib), "roaster");
+  const p = pickRecipes(lib, { ...b, process: "washed" }, "A27", base, state0, () => 0.9);
+  assert.equal(p.main.recipe.id, "clarimento-v60-hot", "클라리멘토 원두 → 공식 V60 레시피");
 }
 console.log("process match ok");
