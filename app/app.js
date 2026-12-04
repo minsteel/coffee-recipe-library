@@ -216,7 +216,7 @@ function recipeCard(x, i) {
       <span class="muted">${stats.n ? `내 평가 ${(stats.sum / stats.n).toFixed(1)}★ · ${stats.n}회` : "아직 평가 없음"}</span></div>
     ${beanHeader(bean)}
     <h3>${esc(b.name)} ${isNew ? '<span class="pill new">새 후보</span>' : ""}</h3>
-    ${x.pick.match ? `<div class="notice">☕ ${esc(b.roasterName)} ${x.pick.match === "bean" ? "이 원두 전용" : "로스터"} 추천 레시피${b.grindEstimated ? " · 분쇄는 원문에 수치가 없어 추정값" : ""}</div>` : b.roasterName ? `<div class="muted">${esc(b.roasterName)} 공유 레시피</div>` : ""}
+    ${x.pick.match ? `<div class="notice">☕ ${esc(b.roasterName)} ${x.pick.match === "bean" ? "이 원두 전용" : x.pick.match === "process" ? `${PROCESS_LABEL[bean.process] || ""} 원두용` : "로스터"} 추천 레시피${b.grindEstimated ? " · 분쇄는 원문에 수치가 없어 추정값" : ""}</div>` : b.roasterName ? `<div class="muted">${esc(b.roasterName)} 공유 레시피</div>` : ""}
     ${statsGrid(b)}
     ${x.reasons.length ? `<div class="muted">${x.reasons.slice(0, 3).map(esc).join(" · ")}</div>` : ""}
     <details class="pour-plan"><summary>단계별 붓는 방법 보기</summary>${stepList(b)}</details>

@@ -84,6 +84,8 @@ def validate(r, path):
     if ro is not None:
         if ro.get("id") not in ROASTER_IDS:
             errs.append(f"roaster id {ro.get('id')} not in roasters.json")
+        if not set(ro.get("process", [])) <= {"washed", "natural", "honey", "other"}:
+            errs.append("roaster.process must be washed|natural|honey|other")
         if not isinstance(ro.get("beans", []), list):
             errs.append("roaster.beans must be a list")
     if r.get("grind_estimated") and not r.get("grind_basis"):

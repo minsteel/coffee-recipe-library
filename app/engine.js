@@ -170,10 +170,13 @@ export function roasterMatch(recipe, bean, library) {
   if (!recipe.roaster) return null;
   const ro = roasterOf(bean, library);
   if (!ro || ro.id !== recipe.roaster.id) return null;
+  const procs = recipe.roaster.process || [];
+  if (procs.length && bean.process && !procs.includes(bean.process)) return null; // 가공 방식 전용 레시피인데 안 맞음
   const name = norm(bean.name);
-  return (recipe.roaster.beans || []).some(k => norm(k) && name.includes(norm(k))) ? "bean" : "roaster";
+  if ((recipe.roaster.beans || []).some(k => norm(k) && name.includes(norm(k)))) return "bean";
+  return procs.length && bean.process ? "process" : "roaster";
 }
-const ROASTER_BONUS = { bean: 1.5, roaster: 1.0 };
+const ROASTER_BONUS = { bean: 1.5, process: 1.2, roaster: 1.0 };
 
 // rng 주입 가능 (테스트용)
 export function pickRecipes(library, bean, dripper, cond, state, rng = Math.random) {
