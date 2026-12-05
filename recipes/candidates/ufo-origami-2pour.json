@@ -1,0 +1,113 @@
+{
+  "id": "ufo-origami-2pour",
+  "name": "UFO 커피 오리가미 2푸어",
+  "family": "roaster-ufo",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "UFO 커피 공식 브루가이드(오리가미). 뜸 후 큰 푸어 두 번, 희석 없이 2:50에 마무리.",
+  "sources": [
+    {
+      "type": "web",
+      "title": "UFO Coffee Brew Guide — Origami Dripper",
+      "url": "https://ufocoffee.co.kr/brewguide/detail/64b669f1011c1ff2a5d8553c",
+      "author": "UFO Coffee Company"
+    }
+  ],
+  "roaster": {
+    "id": "ufo",
+    "name": "UFO 커피",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 210,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 92,
+    "2": 92,
+    "3": 92,
+    "4": 92,
+    "5": 92
+  },
+  "grind_um_by_roast": {
+    "1": 700,
+    "2": 725,
+    "3": 750,
+    "4": 800,
+    "5": 825
+  },
+  "grind_estimated": true,
+  "grind_basis": "원문에 분쇄도 표기 없음('분쇄한 원두 20g'만 있음). 같은 로스터의 V60 가이드가 '핸드드립 분쇄도'이고 원두량·물량·목표 시간(15g/약 210~240g/2:45~2:50)이 비슷한 F2 밸런스 4푸어(A27)의 배전도별 µm를 그대로 사용",
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 30,
+      "style": "bloom"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 120,
+      "style": "spiral"
+    },
+    {
+      "t_s": 130,
+      "cumulative_g": 210,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 5,
+        "normal": 0,
+        "strong": -5
+      }
+    }
+  },
+  "targetTime_s": 170,
+  "tags": [
+    "로스터",
+    "UFO",
+    "2푸어"
+  ],
+  "notes": "원문 20g, 웨이브 필터(콘 필터도 가능), 92~93°C, 0:00 뜸 40g → 1:00 120g → 2:10 120g(총 280g, 1:14) → 2:50 추출 끝. 15g으로 0.75배 축소(30/+90/+90 = 210g). 온도는 92~93°C 중 92°C. 오리가미는 원뿔형이라 A27 best. 맛 방향·농도 레버는 원문에 없어 다른 로스터 레시피와 같은 방식으로 붙임.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 23,
+      "2": 24,
+      "3": 25,
+      "4": 27,
+      "5": 28
+    },
+    "note": "추정값 (grind_basis 참고)"
+  }
+}

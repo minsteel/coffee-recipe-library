@@ -1,0 +1,127 @@
+{
+  "id": "hoffmann-1cup-v60",
+  "name": "호프만 1컵 V60 (5푸어)",
+  "family": "pulse-5pour",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "제임스 호프만의 1컵 V60. 15g/250g, 뜸 후 50g씩 4번 짧게 나눠 붓고 마지막에 살짝 돌려주기. 가는 분쇄·높은 온도로 밝고 깔끔한 컵.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "A Better 1 Cup V60 Technique — James Hoffmann",
+      "url": "https://www.youtube.com/watch?v=1oB1oDrDkHM",
+      "author": "James Hoffmann"
+    },
+    {
+      "type": "web",
+      "title": "V60 Recipes — Hario V60 One Cup (코만단테 20클릭 표기)",
+      "url": "https://kb.chrisltd.com/coffee/other-recipes",
+      "author": "chrisltd (호프만 레시피 각색)"
+    },
+    {
+      "type": "web",
+      "title": "James Hoffmann's \"Better 1 Cup V60 Technique\" — AeroPrecipe (푸어 타이밍)",
+      "url": "https://aeroprecipe.com/recipes/james-hoffmann-better-1-cup-v60-technique",
+      "author": "AeroPrecipe"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    3
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 96,
+    "3": 96
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 50,
+      "style": "bloom",
+      "note": "붓고 5초 정도 살짝 돌려 가루를 고루 적시기"
+    },
+    {
+      "t_s": 45,
+      "cumulative_g": 100,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 150,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 200,
+      "style": "spiral"
+    },
+    {
+      "t_s": 110,
+      "cumulative_g": 250,
+      "style": "spiral",
+      "note": "다 붓고 드리퍼를 한 번 살짝 돌려 바닥을 평평하게"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 180,
+  "tags": [
+    "산미",
+    "깔끔",
+    "가는분쇄",
+    "펄스"
+  ],
+  "notes": "원문(호프만 Better 1 Cup V60): 15g/250g(1:16.7), 끓는 물(100°C), 뜸 50g 45초 → 50g씩 4번(0:45→100, 1:10→150, 1:30→200, 1:50→250), 마지막에 스월, 3:00 내외 완료(3:30 넘기지 않기). 이미 1인분 15g이라 축소 없음. 앱·주전자 상한 96°C에 맞춰 96°C로 낮춤(원문보다 약간 덜 추출될 수 있어 맛이 얇으면 1~2클릭 가늘게). 분쇄는 chrisltd 각색본의 '코만단테 C40 20클릭(소금 굵기)' 사용 — 호프만 영상 자체는 'medium-fine'으로만 표기. 이미 최고 온도라 산미 쪽 레버는 변화 없음, 단맛 쪽은 온도↓+뜸 연장. 농도는 분쇄가 이미 가늘어 ±3클릭만.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 20,
+      "2": 20,
+      "3": 20
+    },
+    "note": "원문(각색본) 코만단테 20클릭"
+  }
+}

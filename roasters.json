@@ -42,7 +42,13 @@
         "프릳츠 브루잉 가이드",
         "Fritz coffee company brew guide"
       ],
-      "channels": []
+      "channels": [
+        {
+          "type": "web",
+          "url": "https://fritz.co.kr",
+          "title": "공식 온라인몰"
+        }
+      ]
     },
     {
       "id": "momos",
@@ -58,7 +64,13 @@
         "모모스 핸드드립 레시피",
         "Momos coffee brew recipe"
       ],
-      "channels": []
+      "channels": [
+        {
+          "type": "web",
+          "url": "https://momos.co.kr/article/%EC%B6%94%EC%B6%9C-%EA%B0%80%EC%9D%B4%EB%93%9C/16/212527/",
+          "title": "공식몰 추출 가이드 게시판 (프루티봉봉 브루잉 레시피 글)"
+        }
+      ]
     },
     {
       "id": "porti",
