@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T05:28:22+00:00",
+  "generatedAt": "2026-12-12T05:25:39+00:00",
   "equipment": {
     "drippers": {
       "A27": {
@@ -128,7 +128,13 @@
         "비로소커피 핸드드립",
         "비로소 로스터리"
       ],
-      "channels": []
+      "channels": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/birosocoffee/",
+          "title": "공식 인스타그램 (블랙워터이슈 매장 소개 기사에 표기)"
+        }
+      ]
     },
     {
       "id": "clarimento",
@@ -967,6 +973,341 @@
         "1": 600,
         "2": 600,
         "3": 600
+      }
+    },
+    {
+      "id": "puchero-kalita-todos-santos",
+      "name": "푸체로 칼리타 굵게 4푸어",
+      "family": "kalita-coarse-4pour",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "로스터 푸체로(Puchero)의 칼리타 웨이브 레시피. 굵은 분쇄(코만단테 28클릭)·높은 온도, 뜸 후 첫 푸어에 물을 많이 붓고 두 번 더 나눠 3:00 마무리.",
+      "sources": [
+        {
+          "type": "web",
+          "title": "Kalita Recipe | Guatemala Todos Santos — Puchero",
+          "url": "https://somospuchero.com/en/receta-kalita-guatemala-santos/",
+          "author": "Manu Sisto / Puchero Coffee"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "ok",
+          "grindClicksDelta": -11,
+          "targetTimeDelta_s": -30
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        1,
+        3
+      ],
+      "dose_g": 15,
+      "water_g": 240,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 96,
+        "2": 96,
+        "3": 96
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 40,
+          "style": "bloom"
+        },
+        {
+          "t_s": 45,
+          "cumulative_g": 140,
+          "style": "spiral",
+          "note": "원문: 가운데에서 바깥으로 원을 그리며 빠른 물줄기로 가루 전체를 적시기"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 190,
+          "style": "spiral"
+        },
+        {
+          "t_s": 120,
+          "cumulative_g": 240,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 5,
+            "normal": 0,
+            "strong": -5
+          }
+        }
+      },
+      "targetTime_s": 180,
+      "tags": [
+        "칼리타",
+        "굵은분쇄",
+        "산미",
+        "클린"
+      ],
+      "notes": "원문: 30g/480g(1:16), 98°C, 칼리타 웨이브 185, 코만단테 C40 28클릭(medium-coarse), 뜸 80g → 0:45 280g → 1:30 380g → 2:00 480g, 3:00 내외. 15g으로 0.5배 축소(40/140/190/240g). 98°C는 앱·주전자 상한 96°C로 낮춤(덜 추출되면 1~2클릭 가늘게). 웨이브는 평바닥 3구라 Kalita101 best, A27은 원뿔형이라 조금 가늘게(-11 매버릭 클릭≈50µm)·30초 짧게. 원문은 라이트 로스트 게이샤·워시드 원두용이라 배전도 1~3. 기존 F4(중앙 소량 5푸어, 다크 위주)와 구조·분쇄·온도가 달라 별도 레시피. 이미 최고 온도라 산미 쪽 레버는 변화 없음, 단맛 쪽은 온도↓+뜸 연장.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 28,
+          "2": 28,
+          "3": 28
+        },
+        "note": "원문 코만단테 28클릭"
+      },
+      "grind_um_by_roast": {
+        "1": 840,
+        "2": 840,
+        "3": 840
+      }
+    },
+    {
+      "id": "puchero-kalita-yula",
+      "name": "푸체로 칼리타 가늘게 4푸어",
+      "family": "kalita-fine-4pour",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "푸체로의 칼리타 웨이브 레시피(과테말라 율라). 가는 분쇄(코만단테 20클릭)·96°C, 뜸 후 30초 간격 비슷한 양 3번, 3:00 마무리.",
+      "sources": [
+        {
+          "type": "web",
+          "title": "Kalita Recipe | Guatemala Yula — Puchero",
+          "url": "https://somospuchero.com/en/kalita-recipe-guatemala-yula",
+          "author": "Puchero Coffee"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "ok",
+          "grindClicksDelta": -11,
+          "targetTimeDelta_s": -30
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        1,
+        3
+      ],
+      "dose_g": 15,
+      "water_g": 250,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 96,
+        "2": 96,
+        "3": 96
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 50,
+          "style": "bloom"
+        },
+        {
+          "t_s": 40,
+          "cumulative_g": 125,
+          "style": "spiral",
+          "note": "원문: 원을 그리며 일정한 물줄기로"
+        },
+        {
+          "t_s": 70,
+          "cumulative_g": 188,
+          "style": "spiral"
+        },
+        {
+          "t_s": 100,
+          "cumulative_g": 250,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 180,
+      "tags": [
+        "칼리타",
+        "가는분쇄",
+        "산미",
+        "단맛"
+      ],
+      "notes": "원문: 12g/200g(1:16.7), 96°C(150ppm 물), 칼리타 웨이브 185, 코만단테 C40 20클릭(medium-fine), 뜸 40g → 0:40 100g → 1:10 150g → 1:40 200g, 3:00 내외. 15g으로 1.25배 확대(50/125/188/250g). 평바닥이라 Kalita101 best, A27은 -11 매버릭 클릭·30초 짧게. 같은 푸체로의 '굵게 4푸어'(28클릭, 첫 푸어 큼)와 달리 고르게 나눠 붓는 가는 분쇄 버전. F2와 푸어 시각은 비슷하지만 분쇄(600 vs 750µm)·온도(96 vs 90°C)·드리퍼가 달라 별도 레시피. 분쇄가 이미 가늘어 농도는 ±3클릭.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 20,
+          "2": 20,
+          "3": 20
+        },
+        "note": "원문 코만단테 20클릭"
+      },
+      "grind_um_by_roast": {
+        "1": 600,
+        "2": 600,
+        "3": 600
+      }
+    },
+    {
+      "id": "tsujii-flash-iced",
+      "name": "츠지이 토모야 급랭 아이스 2푸어",
+      "family": "flash-iced-2pour",
+      "status": "candidate",
+      "version": 1,
+      "mode": "iced",
+      "summary": "일본 바리스타 츠지이 토모야(jukucy)의 급랭식 아이스. 18g, 뜸 후 한 번에 150g까지 빠르게 붓고 1:30에 끝내는 짧은 추출.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "Tomoya Tsujii — Flash Iced (V60 NEO 02) 원본 영상",
+          "url": "https://www.youtube.com/watch?v=pt0oYqBD70Q",
+          "author": "Tomoya Tsujii"
+        },
+        {
+          "type": "web",
+          "title": "Flash Iced — Recipe for Hario V60 NEO 02 by Tomoya Tsujii — Gota (수치·코만단테 클릭)",
+          "url": "https://gota.cafe/en/recipes/v60-neo-02/jukucy-flash-iced",
+          "author": "Gota"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        4
+      ],
+      "dose_g": 18,
+      "water_g": 150,
+      "ice_g": 80,
+      "temp_c_by_roast": {
+        "1": 94,
+        "2": 94,
+        "3": 93,
+        "4": 92
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 40,
+          "style": "bloom",
+          "note": "원문: 붓고 나서 10번 저어 가루를 고루 적시기"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 150,
+          "style": "spiral",
+          "note": "원문: 빠른 물줄기(약 11g/s)로 0:40 전에 다 붓기"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 5,
+            "normal": 0,
+            "strong": -7
+          }
+        }
+      },
+      "targetTime_s": 90,
+      "finish": "서버를 흔들어 얼음을 녹이며 식힌 뒤 얼음 잔에 따르기 (원문: 더 빨리 식히려면 서버 얼음 100g까지)",
+      "tags": [
+        "아이스",
+        "급랭식",
+        "빠른추출"
+      ],
+      "notes": "원문: 18g/뜨거운 물 150g(1:8.3), 94°C, 서버에 얼음 80g(빨리 식히려면 100g), 0:00 뜸 40g(5g/s) → 10번 젓기 → 0:30 150g까지(+110g, 11g/s, 0:40 전 완료) → 1:30 내외 추출 끝. 이미 18g이라 축소 없음, 물+얼음 230g. 분쇄는 Gota 레시피 페이지의 '코만단테 19클릭 근처에서 시작, 바디를 원하면 1클릭 가늘게' 표기 사용(영상 원문은 medium). 시간 기준: 1:50 넘으면 굵게, 1:10 전에 끝나면 가늘게. 배전도 3~4는 온도를 1~2°C 낮춤(원문 외 조정). 기존 F5(4푸어, 얼음 100g)보다 훨씬 짧고 단순한 2푸어 구조. 농도 진하게는 원문의 '1클릭 가늘게'에 맞춰 매버릭 -7클릭(≈30µm).",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 19,
+          "2": 19,
+          "3": 19,
+          "4": 19
+        },
+        "note": "Gota 페이지 코만단테 19클릭"
+      },
+      "grind_um_by_roast": {
+        "1": 570,
+        "2": 570,
+        "3": 570,
+        "4": 570
       }
     },
     {

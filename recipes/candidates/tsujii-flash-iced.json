@@ -1,0 +1,101 @@
+{
+  "id": "tsujii-flash-iced",
+  "name": "츠지이 토모야 급랭 아이스 2푸어",
+  "family": "flash-iced-2pour",
+  "status": "candidate",
+  "version": 1,
+  "mode": "iced",
+  "summary": "일본 바리스타 츠지이 토모야(jukucy)의 급랭식 아이스. 18g, 뜸 후 한 번에 150g까지 빠르게 붓고 1:30에 끝내는 짧은 추출.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "Tomoya Tsujii — Flash Iced (V60 NEO 02) 원본 영상",
+      "url": "https://www.youtube.com/watch?v=pt0oYqBD70Q",
+      "author": "Tomoya Tsujii"
+    },
+    {
+      "type": "web",
+      "title": "Flash Iced — Recipe for Hario V60 NEO 02 by Tomoya Tsujii — Gota (수치·코만단테 클릭)",
+      "url": "https://gota.cafe/en/recipes/v60-neo-02/jukucy-flash-iced",
+      "author": "Gota"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 18,
+  "water_g": 150,
+  "ice_g": 80,
+  "temp_c_by_roast": {
+    "1": 94,
+    "2": 94,
+    "3": 93,
+    "4": 92
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 40,
+      "style": "bloom",
+      "note": "원문: 붓고 나서 10번 저어 가루를 고루 적시기"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 150,
+      "style": "spiral",
+      "note": "원문: 빠른 물줄기(약 11g/s)로 0:40 전에 다 붓기"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 5,
+        "normal": 0,
+        "strong": -7
+      }
+    }
+  },
+  "targetTime_s": 90,
+  "finish": "서버를 흔들어 얼음을 녹이며 식힌 뒤 얼음 잔에 따르기 (원문: 더 빨리 식히려면 서버 얼음 100g까지)",
+  "tags": [
+    "아이스",
+    "급랭식",
+    "빠른추출"
+  ],
+  "notes": "원문: 18g/뜨거운 물 150g(1:8.3), 94°C, 서버에 얼음 80g(빨리 식히려면 100g), 0:00 뜸 40g(5g/s) → 10번 젓기 → 0:30 150g까지(+110g, 11g/s, 0:40 전 완료) → 1:30 내외 추출 끝. 이미 18g이라 축소 없음, 물+얼음 230g. 분쇄는 Gota 레시피 페이지의 '코만단테 19클릭 근처에서 시작, 바디를 원하면 1클릭 가늘게' 표기 사용(영상 원문은 medium). 시간 기준: 1:50 넘으면 굵게, 1:10 전에 끝나면 가늘게. 배전도 3~4는 온도를 1~2°C 낮춤(원문 외 조정). 기존 F5(4푸어, 얼음 100g)보다 훨씬 짧고 단순한 2푸어 구조. 농도 진하게는 원문의 '1클릭 가늘게'에 맞춰 매버릭 -7클릭(≈30µm).",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 19,
+      "2": 19,
+      "3": 19,
+      "4": 19
+    },
+    "note": "Gota 페이지 코만단테 19클릭"
+  }
+}

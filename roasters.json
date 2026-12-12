@@ -101,7 +101,13 @@
         "비로소커피 핸드드립",
         "비로소 로스터리"
       ],
-      "channels": []
+      "channels": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/birosocoffee/",
+          "title": "공식 인스타그램 (블랙워터이슈 매장 소개 기사에 표기)"
+        }
+      ]
     },
     {
       "id": "clarimento",

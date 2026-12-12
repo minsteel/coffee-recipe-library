@@ -1,0 +1,109 @@
+{
+  "id": "puchero-kalita-yula",
+  "name": "푸체로 칼리타 가늘게 4푸어",
+  "family": "kalita-fine-4pour",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "푸체로의 칼리타 웨이브 레시피(과테말라 율라). 가는 분쇄(코만단테 20클릭)·96°C, 뜸 후 30초 간격 비슷한 양 3번, 3:00 마무리.",
+  "sources": [
+    {
+      "type": "web",
+      "title": "Kalita Recipe | Guatemala Yula — Puchero",
+      "url": "https://somospuchero.com/en/kalita-recipe-guatemala-yula",
+      "author": "Puchero Coffee"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "ok",
+      "grindClicksDelta": -11,
+      "targetTimeDelta_s": -30
+    },
+    "Kalita101": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    }
+  },
+  "roastRange": [
+    1,
+    3
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 96,
+    "3": 96
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 50,
+      "style": "bloom"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 125,
+      "style": "spiral",
+      "note": "원문: 원을 그리며 일정한 물줄기로"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 188,
+      "style": "spiral"
+    },
+    {
+      "t_s": 100,
+      "cumulative_g": 250,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 180,
+  "tags": [
+    "칼리타",
+    "가는분쇄",
+    "산미",
+    "단맛"
+  ],
+  "notes": "원문: 12g/200g(1:16.7), 96°C(150ppm 물), 칼리타 웨이브 185, 코만단테 C40 20클릭(medium-fine), 뜸 40g → 0:40 100g → 1:10 150g → 1:40 200g, 3:00 내외. 15g으로 1.25배 확대(50/125/188/250g). 평바닥이라 Kalita101 best, A27은 -11 매버릭 클릭·30초 짧게. 같은 푸체로의 '굵게 4푸어'(28클릭, 첫 푸어 큼)와 달리 고르게 나눠 붓는 가는 분쇄 버전. F2와 푸어 시각은 비슷하지만 분쇄(600 vs 750µm)·온도(96 vs 90°C)·드리퍼가 달라 별도 레시피. 분쇄가 이미 가늘어 농도는 ±3클릭.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 20,
+      "2": 20,
+      "3": 20
+    },
+    "note": "원문 코만단테 20클릭"
+  }
+}
