@@ -1,0 +1,105 @@
+{
+  "id": "kaffeemacher-v60-4pour",
+  "name": "카페마허 V60 4푸어",
+  "family": "balanced-4pour",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "스위스 카페마허(벤야민 홀만)의 기본 V60. 뜸 뒤 30초·50초에 빠르게 두 번, 1:30에 마지막으로 크게 붓고 스월. 2:30 완료.",
+  "sources": [
+    {
+      "type": "web",
+      "title": "Hario V60 — Kaffeemacher brew guide (Comandante C40 MK4 20–25 clicks)",
+      "url": "https://kaffeemacher.ch/en/blogs/kaffeewissen/hario-v60",
+      "author": "Benjamin Hohlmann / Kaffeemacher"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 50,
+      "style": "bloom",
+      "note": "안쪽에서 바깥쪽으로 원을 그리며"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 108,
+      "style": "spiral"
+    },
+    {
+      "t_s": 50,
+      "cumulative_g": 167,
+      "style": "spiral",
+      "note": "원문: 안→밖→안으로 왕복"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 250,
+      "style": "spiral",
+      "note": "다 붓고 드리퍼를 돌려 바닥을 평평하게"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 150,
+  "tags": [
+    "밸런스",
+    "4푸어",
+    "코만단테"
+  ],
+  "notes": "원문 18g/300g(1:16.7), 93°C, 뜸 60g → 0:30 130g → 0:50 200g → 1:30 300g + 스월, 약 2:30. 15g으로 0.833배 축소(50/108/167/250g). 분쇄 원문은 코만단테 C40 MK4 20~25클릭(영점 기준, '고운 폴렌타 느낌')을 시작점으로 제시 — 배전도별 구분은 없어 그 범위 안에서 밝은 배전 21 → 진한 배전 24로 배분. 맛 방향·농도 레버는 원문에 없어 F2와 같은 방식으로 붙임.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 21,
+      "2": 22,
+      "3": 23,
+      "4": 24
+    },
+    "note": "원문 20~25클릭 범위를 배전도별로 배분"
+  }
+}
