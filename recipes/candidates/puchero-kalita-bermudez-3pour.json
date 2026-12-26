@@ -1,0 +1,99 @@
+{
+  "id": "puchero-kalita-bermudez-3pour",
+  "name": "푸체로 칼리타 큰 3푸어",
+  "family": "kalita-3pour-long",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "푸체로의 칼리타 웨이브 레시피(콜롬비아 디에고 사무엘 베르무데스). 코만단테 24클릭·93°C, 뜸 50g 뒤 45초 간격으로 100g씩 두 번 크게 붓고 3:30까지 천천히 빠지게.",
+  "sources": [
+    {
+      "type": "web",
+      "title": "Kalita Recipe | Colombia Diego Samuel Bermudez — Puchero",
+      "url": "https://somospuchero.com/en/kalita-recipe-colombia-diego-samuel-bermudez",
+      "author": "Puchero Coffee"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "ok",
+      "grindClicksDelta": -11,
+      "targetTimeDelta_s": -30
+    },
+    "Kalita101": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 50,
+      "style": "bloom"
+    },
+    {
+      "t_s": 45,
+      "cumulative_g": 150,
+      "style": "spiral",
+      "note": "원문: 가운데서 가장자리로 원을 그리며, 일정한 물줄기로 가루 전체를 적시기"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 250,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 210,
+  "tags": [
+    "칼리타",
+    "단맛",
+    "바디",
+    "긴추출"
+  ],
+  "notes": "원문: 15g/250g(1:16.7), 93°C, 칼리타 웨이브 185, 코만단테 C40 24클릭(medium-fine), 뜸 50g → 0:45 150g → 1:30 250g, 총 약 3:30. 이미 15g이라 축소 없음. 같은 푸체로의 칼리타 율라(20클릭·96°C·고른 4푸어)·토도스 산토스(4푸어)와 달리 3번에 크게 나눠 붓는 긴 추출이라 별도 레시피. F4(5푸어 92°C)와도 구조가 다름. 평바닥이라 Kalita101 best, A27은 -11 매버릭 클릭·30초 짧게. 맛 방향 레버는 원문에 없어 93°C 기준 ±2°C로 붙임.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 24,
+      "2": 24,
+      "3": 24,
+      "4": 24
+    },
+    "note": "원문 코만단테 24클릭"
+  }
+}
