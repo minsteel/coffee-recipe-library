@@ -1,0 +1,119 @@
+{
+  "id": "clarimento-v60-hot-cozy-bloom",
+  "name": "클라리멘토 V60 핫 · 코지/블룸",
+  "family": "roaster-clarimento",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "클라리멘토 공식 V60 핫(코지·블룸). 뜸 40g 뒤 45초 간격으로 100g씩 두 번, 2:30.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "클라리멘토의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 07:14 하리오 V60 핫 브루잉",
+      "url": "https://www.youtube.com/watch?v=7JdfsFXH5fM",
+      "author": "클라리멘토 바리스타 문정우 (언스페셜티 26년 12월 월픽, 2026-11-30, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "clarimento",
+    "name": "클라리멘토",
+    "beans": [
+      "코지",
+      "블룸",
+      "cozy",
+      "bloom"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 225,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93,
+    "5": 93
+  },
+  "grind_um_by_roast": {
+    "1": 975,
+    "2": 975,
+    "3": 975,
+    "4": 975,
+    "5": 975
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 38,
+      "style": "bloom"
+    },
+    {
+      "t_s": 45,
+      "cumulative_g": 131,
+      "style": "spiral",
+      "note": "원문: 100g을 약 10초 동안"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 225,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 150,
+  "tags": [
+    "로스터",
+    "클라리멘토",
+    "코지",
+    "블룸",
+    "굵은분쇄"
+  ],
+  "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 16g/240g(1:15), 950~1000µm, 0:00 40g → 0:45 +100g(140) → 1:30 +100g(240), 1:40 푸어 종료, 총 2:30 내외, 아웃 200~210g. 15g으로 0.9375배 축소(38/131/225g).",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 32,
+      "2": 32,
+      "3": 32,
+      "4": 32,
+      "5": 32
+    },
+    "note": "원문 950~1000µm → 975µm ÷ 30 ≈ 32클릭"
+  }
+}

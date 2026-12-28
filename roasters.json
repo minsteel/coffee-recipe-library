@@ -69,6 +69,11 @@
           "type": "web",
           "url": "https://momos.co.kr/article/%EC%B6%94%EC%B6%9C-%EA%B0%80%EC%9D%B4%EB%93%9C/16/212527/",
           "title": "공식몰 추출 가이드 게시판 (프루티봉봉 브루잉 레시피 글)"
+        },
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/@momoscoffee",
+          "title": "공식 유튜브 (블렌드별 '모모스커피 추출 가이드' 영상)"
         }
       ]
     },
@@ -127,6 +132,39 @@
         {
           "type": "instagram",
           "url": "https://www.instagram.com/clarimento/"
+        }
+      ]
+    },
+    {
+      "id": "coffeehwa",
+      "name": "커피화 로스터스",
+      "aliases": [
+        "커피화",
+        "커피화 로스터스",
+        "커피화로스터스",
+        "로스터리화",
+        "Coffee Hwa",
+        "COFFEEHWA",
+        "Coffeehwa",
+        "Coffee Hwa Roasters",
+        "커피아 로스터스"
+      ],
+      "kind": "인천 송도 로스터리 (라이트 로스팅)",
+      "search": [
+        "커피화 로스터스 레시피",
+        "커피화 핸드드립 레시피",
+        "coffeehwa 브루잉"
+      ],
+      "channels": [
+        {
+          "type": "web",
+          "url": "https://www.coffeehwa.com/",
+          "title": "공식 온라인몰"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/coffee_hwa_roasters/",
+          "title": "공식 인스타그램"
         }
       ]
     }

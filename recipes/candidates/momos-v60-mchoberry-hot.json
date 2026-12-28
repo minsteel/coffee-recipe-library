@@ -1,0 +1,125 @@
+{
+  "id": "momos-v60-mchoberry-hot",
+  "name": "모모스 므쵸베리 V60 핫",
+  "family": "roaster-momos",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "모모스커피 공식 므쵸베리 블렌드 핫 레시피. 96°C, 뜸 뒤 30초 간격 다섯 번(마지막은 적게), 추출 후 물 조금 추가.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "모모스커피 추출 가이드ㅣ므쵸베리 블렌드 홈브루잉 레시피",
+      "url": "https://www.youtube.com/watch?v=AilzdRiC1ew",
+      "author": "모모스커피 공식 채널 @momoscoffee (2025-10-17, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "momos",
+    "name": "모모스",
+    "beans": [
+      "므쵸베리",
+      "mchoberry"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 216,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 96,
+    "3": 96,
+    "4": 96
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 47,
+      "style": "bloom",
+      "note": "원문: 붓고 저어서 가루를 충분히 적시기"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 94,
+      "style": "spiral"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 141,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 188,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 216,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 180,
+  "finish": "추출 후 뜨거운 물 42~56g 추가 (원문 16g 기준 45~60g)",
+  "tags": [
+    "로스터",
+    "모모스",
+    "므쵸베리",
+    "바이패스"
+  ],
+  "notes": "원문: 하리오 V60, 16g, 코만단테 20~24클릭(EK43 9), 96°C, 뜸 50g(30초, 저어주기) → +50 → +50 → +50 → +30g, 30초 간격(총 230g), 추출 후 물 45~60g 추가. 15g으로 0.9375배 축소. 추출 시간은 원문에 없어 3:00 기준. 아이스(22g/220g, 100°C, 40/40/50/50/40g)는 얼음 양 표기가 없고 100°C가 라이브러리 범위(≤96°C) 밖이라 미채택.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 22,
+      "2": 22,
+      "3": 22,
+      "4": 22
+    },
+    "note": "원문 20~24클릭 중 22"
+  }
+}

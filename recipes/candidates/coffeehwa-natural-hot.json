@@ -1,0 +1,111 @@
+{
+  "id": "coffeehwa-natural-hot",
+  "name": "커피화 내추럴·인퓨즈드 핫",
+  "family": "roaster-coffeehwa",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "커피화 로스터스 공식 내추럴·인퓨즈드 핫. 93°C, 뜸 40초 뒤 30초 간격 두 번, 마지막 센터 푸어. 2:40~2:50.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "커피화의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:45:14 내추럴·인퓨즈드 핫",
+      "url": "https://www.youtube.com/watch?v=3WZZiuyViD8",
+      "author": "커피화 로스터스 바리스타 서일린 (언스페셜티 26년 7월 월픽, 2026-07-01, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "coffeehwa",
+    "name": "커피화 로스터스",
+    "beans": [],
+    "process": [
+      "natural",
+      "other"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    3
+  ],
+  "dose_g": 15,
+  "water_g": 236,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 54,
+      "style": "bloom",
+      "note": "원문: 둥글게 붓고 40초 뜸"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 118,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 182,
+      "style": "spiral"
+    },
+    {
+      "t_s": 100,
+      "cumulative_g": 236,
+      "style": "center"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 165,
+  "tags": [
+    "로스터",
+    "커피화",
+    "내추럴",
+    "인퓨즈드"
+  ],
+  "notes": "원문: UFO 세라믹 + F타입(빠른) 필터, 14g(±1g), 코만단테 25~27클릭(약 1100µm), 0:00 50g → 0:40 +60g → 1:10 +60g → 1:40 센터 +50g(220g), 2:40~2:50. 온도는 같은 영상 아이스 편 '물온도는 똑같이 93도'에서 확인. 15g으로 1.07배 확대(54/118/182/236g). 원문은 UFO 드리퍼 기준 분쇄이고 하리오용 별도 값이 없어 그대로 26클릭.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 26,
+      "2": 26,
+      "3": 26
+    },
+    "note": "원문 25~27클릭 중 26 (UFO 드리퍼 기준)"
+  }
+}

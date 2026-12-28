@@ -1,0 +1,113 @@
+{
+  "id": "coffeehwa-natural-iced",
+  "name": "커피화 내추럴·인퓨즈드 아이스",
+  "family": "roaster-coffeehwa",
+  "status": "candidate",
+  "version": 1,
+  "mode": "iced",
+  "summary": "커피화 로스터스 공식 내추럴·인퓨즈드 아이스. 93°C, 40·60·40·40g 30초 간격, 추출 후 얼음 120~130g으로 칠링.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "커피화의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:50:20 내추럴·인퓨즈드 아이스",
+      "url": "https://www.youtube.com/watch?v=3WZZiuyViD8",
+      "author": "커피화 로스터스 바리스타 서일린 (언스페셜티 26년 7월 월픽, 2026-07-01, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "coffeehwa",
+    "name": "커피화 로스터스",
+    "beans": [],
+    "process": [
+      "natural",
+      "other"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    3
+  ],
+  "dose_g": 18,
+  "water_g": 171,
+  "ice_g": 118,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 38,
+      "style": "bloom",
+      "note": "원문: 40초 뜸"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 95,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 133,
+      "style": "spiral"
+    },
+    {
+      "t_s": 100,
+      "cumulative_g": 171,
+      "style": "center"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 130,
+  "finish": "추출이 끝나면 얼음(약 118g, 원문 19g 기준 120~130g)이 든 잔에 붓고 잘 저어 칠링",
+  "tags": [
+    "로스터",
+    "커피화",
+    "내추럴",
+    "인퓨즈드",
+    "아이스"
+  ],
+  "notes": "원문: UFO 세라믹 + F타입 필터, 19g(±1g), 93°C, 코만단테 27~30클릭(약 1150µm), 0:00 40g → 0:40 +60g → 1:10 +40g → 1:40 센터 +40g(180g), 추출 후 얼음 120~130g에 부어 칠링. 18g으로 0.947배 축소(38/95/133/171g, 얼음 118g). 추출 시간은 원문에 없어 워시드 아이스와 같은 2:10 기준.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 28,
+      "2": 28,
+      "3": 28
+    },
+    "note": "원문 27~30클릭 중 28 (UFO 드리퍼 기준)"
+  }
+}

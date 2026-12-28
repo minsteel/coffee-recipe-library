@@ -1,0 +1,104 @@
+{
+  "id": "biroso-origami-hot-2025",
+  "name": "비로소 오리가미 3푸어 (25년 5월)",
+  "family": "roaster-biroso",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "비로소커피 공식 핫 레시피(25년 5월, 오리가미 + 웨이브 필터). 뜸 40g 35초 뒤 100g, 1:10에 나머지 120g.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "May's Monthly Coffee Selection, Biroso Recipe [레시피 통합본] — 00:00 브루잉",
+      "url": "https://www.youtube.com/watch?v=UaFb0xTRDns",
+      "author": "비로소커피 바리스타 전우진 (언스페셜티 25년 5월 월픽, 2025-04-30, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "biroso",
+    "name": "비로소",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 244,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 38,
+      "style": "bloom",
+      "note": "원문: 35초 뜸"
+    },
+    {
+      "t_s": 35,
+      "cumulative_g": 131,
+      "style": "spiral",
+      "note": "천천히"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 244,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 145,
+  "tags": [
+    "로스터",
+    "비로소",
+    "3푸어"
+  ],
+  "notes": "원문: 오리가미 드리퍼 + 웨이브 필터, 16g/260g(1:16.25), 93~94°C, 코만단테 22~25클릭(EK43 12~13, 900~1000µm 표기), 0:00 40g(35초) → 0:35 +100g → 1:10 +120g, 2:20~2:30. 인퓨즈드는 조금 굵게. 15g으로 0.9375배 축소(38/131/244g). 오리가미는 원뿔형이라 A27 best. 26년 11월 V60 레시피보다 이전 버전.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 23,
+      "2": 23,
+      "3": 23,
+      "4": 23
+    },
+    "note": "원문 22~25클릭 중 23"
+  }
+}

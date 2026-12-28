@@ -1,0 +1,107 @@
+{
+  "id": "biroso-v60-hot",
+  "name": "비로소 V60 핫 (26년 11월)",
+  "family": "roaster-biroso",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "비로소커피 공식 핫 레시피(하리오 V60 네오). 뜸 40g 뒤 70·70·60g, 2:20~2:30.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "비로소커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:00 핫 브루잉",
+      "url": "https://www.youtube.com/watch?v=S0EjLDvJB6M",
+      "author": "비로소커피 바리스타 박효현 (언스페셜티 26년 11월 월픽, 2026-10-31, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "biroso",
+    "name": "비로소",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 240,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 40,
+      "style": "bloom",
+      "note": "원문: 30초 뜸, 커피 베드 전체가 고르게 젖도록"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 110,
+      "style": "spiral"
+    },
+    {
+      "t_s": 70,
+      "cumulative_g": 180,
+      "style": "spiral"
+    },
+    {
+      "t_s": 100,
+      "cumulative_g": 240,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 145,
+  "tags": [
+    "로스터",
+    "비로소"
+  ],
+  "notes": "원문: 하리오 V60 네오(일반 V60도 가능), 카페 아바카 필터(일반 필터도 가능), 15g/240g(1:16), 92~93°C, 코만단테 20~22클릭(EK43 12 전후, 900~1000µm로 함께 표기), 0:00 40g → 0:30 +70g(110) → 1:10 +70g(180) → 1:40 +60g(240), 2:20~2:30. 원문 µm 표기(900~1000)와 코만단테 클릭(20~22 ≈ 600~660µm)이 맞지 않아 규칙대로 코만단테 클릭 사용 — 추출이 2:30보다 길면 굵게. 온도는 93°C. 아이스(18g/180g)는 얼음이 '약 여섯 알'로만 적혀 무게가 없어 미채택.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 21,
+      "2": 21,
+      "3": 21,
+      "4": 21
+    },
+    "note": "원문 20~22클릭 중 21"
+  }
+}

@@ -163,7 +163,9 @@ const norm = s => String(s || "").toLowerCase().replace(/커피컴퍼니|커피|
 export function roasterOf(bean, library) {
   const b = norm(bean?.roaster);
   if (!b) return null;
-  return (library?.roasters || []).find(r => [r.name, ...(r.aliases || [])].map(norm).some(a => a && (b === a || b.includes(a) || a.includes(b)))) || null;
+  // 한 글자로 줄어드는 이름(예: "커피화" → "화")은 정확히 같을 때만 맞춘다 (화이트·평화 같은 오매칭 방지)
+  const hit = a => a && (b === a || (a.length > 1 && b.includes(a)) || (b.length > 1 && a.includes(b)));
+  return (library?.roasters || []).find(r => [r.name, ...(r.aliases || [])].map(norm).some(hit)) || null;
 }
 // "bean" = 이 원두 전용 레시피, "roaster" = 같은 로스터 레시피, null = 무관
 export function roasterMatch(recipe, bean, library) {

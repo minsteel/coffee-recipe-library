@@ -1,0 +1,125 @@
+{
+  "id": "clarimento-v60-iced-juicy-exotic",
+  "name": "클라리멘토 V60 아이스 · 쥬시/이그조틱",
+  "family": "roaster-clarimento",
+  "status": "candidate",
+  "version": 1,
+  "mode": "iced",
+  "summary": "클라리멘토 공식 V60 아이스(쥬시·이그조틱). 18g, 얼음 100g, 40·40·40·30g을 40초 간격, 2:20.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "클라리멘토의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 09:29 하리오 V60 아이스 브루잉",
+      "url": "https://www.youtube.com/watch?v=7JdfsFXH5fM",
+      "author": "클라리멘토 바리스타 문정우 (언스페셜티 26년 12월 월픽, 2026-11-30, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "clarimento",
+    "name": "클라리멘토",
+    "beans": [
+      "주시",
+      "쥬시",
+      "이그조틱",
+      "익조틱",
+      "juicy",
+      "exotic"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 18,
+  "water_g": 150,
+  "ice_g": 100,
+  "temp_c_by_roast": {
+    "1": 93,
+    "2": 93,
+    "3": 93,
+    "4": 93,
+    "5": 93
+  },
+  "grind_um_by_roast": {
+    "1": 900,
+    "2": 900,
+    "3": 900,
+    "4": 900,
+    "5": 900
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 40,
+      "style": "bloom"
+    },
+    {
+      "t_s": 40,
+      "cumulative_g": 80,
+      "style": "spiral"
+    },
+    {
+      "t_s": 80,
+      "cumulative_g": 120,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 150,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 140,
+  "tags": [
+    "로스터",
+    "클라리멘토",
+    "아이스",
+    "쥬시",
+    "이그조틱"
+  ],
+  "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 18g, 850~950µm, 얼음 100g, 뜨거운 물 150g: 0:00 40g → 0:40 +40g(80) → 1:20 +40g(120) → 2:00 +30g(150), 2:03 푸어 종료, 총 2:20 내외, 아웃(얼음 포함) 200~210g. 축소 없음.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 30,
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+    },
+    "note": "원문 850~950µm → 900µm ÷ 30 = 30클릭"
+  }
+}

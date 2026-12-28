@@ -167,6 +167,21 @@ console.log("pour guide ok");
   assert.equal(roasterOf({ roaster: "Momos Coffee" }, lib2)?.id, "momos");
   assert.equal(roasterOf({ roaster: "클레멘토" }, lib2)?.id, "clarimento");
   assert.equal(roasterOf({ roaster: "테라로사" }, lib2), null);
+  assert.equal(roasterOf({ roaster: "로스터리화" }, lib2)?.id, "coffeehwa");
+  assert.equal(roasterOf({ roaster: "커피화 로스터스" }, lib2)?.id, "coffeehwa");
+  assert.equal(roasterOf({ roaster: "Coffee Hwa" }, lib2)?.id, "coffeehwa");
+  assert.equal(roasterOf({ roaster: "평화커피" }, lib2), null);
+  assert.equal(roasterOf({ roaster: "화이트 로스터리" }, lib2), null);
+  // 클라리멘토 톤(코지·블룸 / 쥬시·이그조틱)으로 레시피 고르기
+  const cl = { ...bean, roast: 2, roaster: "클라리멘토" };
+  assert.equal(roasterMatch(R("clarimento-v60-hot-cozy-bloom"), { ...cl, name: "에메랄드 블룸" }, lib), "bean");
+  assert.equal(roasterMatch(R("clarimento-v60-hot"), { ...cl, name: "핑크 이그조틱" }, lib), "bean");
+  assert.equal(roasterMatch(R("clarimento-v60-hot"), { ...cl, name: "오렌지 코지" }, lib), "roaster");
+  // 커피화 가공 방식 레시피
+  const hw = { ...bean, roast: 1, roaster: "커피화", name: "케냐 이아가즈" };
+  assert.equal(roasterMatch(R("coffeehwa-washed-hot"), { ...hw, process: "washed" }, lib), "process");
+  assert.equal(roasterMatch(R("coffeehwa-washed-hot"), { ...hw, process: "natural" }, lib), null);
+  assert.equal(roasterMatch(R("coffeehwa-v60-basic-hot"), { ...hw, process: "natural" }, lib), "roaster");
   assert.equal(roasterMatch(fr, { name: "올드독 블렌드", roaster: "프릳츠" }, lib2), "bean");
   assert.equal(roasterMatch(fr, { name: "에티오피아", roaster: "Fritz" }, lib2), "roaster");
   assert.equal(roasterMatch(fr, { name: "올드독", roaster: "모모스" }, lib2), null);
@@ -187,6 +202,10 @@ console.log("roaster match ok");
   assert.equal(roasterMatch(nat, { ...b, process: "washed" }, lib), null);
   assert.equal(roasterMatch(nat, { ...b, process: "" }, lib), "roaster");
   const p = pickRecipes(lib, { ...b, process: "washed" }, "A27", base, state0, () => 0.9);
-  assert.equal(p.main.recipe.id, "clarimento-v60-hot", "클라리멘토 원두 → 공식 V60 레시피");
+  assert.equal(p.main.recipe.roaster?.id, "clarimento", "클라리멘토 원두 → 클라리멘토 공식 레시피");
+  const t1 = pickRecipes(lib, { ...b, name: "에메랄드 블룸" }, "A27", base, state0, () => 0.9);
+  assert.ok(t1.main.recipe.roaster.beans.includes("블룸"), "블룸 원두 → 코지/블룸 레시피");
+  const t2 = pickRecipes(lib, { ...b, name: "핑크 이그조틱" }, "A27", { ...base, mode: "iced" }, state0, () => 0.9);
+  assert.ok(t2.main.recipe.roaster.beans.includes("이그조틱") && t2.main.recipe.mode === "iced", "이그조틱 아이스 → 쥬시/이그조틱 아이스 레시피");
 }
 console.log("process match ok");

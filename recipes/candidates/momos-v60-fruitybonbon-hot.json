@@ -1,0 +1,126 @@
+{
+  "id": "momos-v60-fruitybonbon-hot",
+  "name": "모모스 프루티봉봉 V60 핫",
+  "family": "roaster-momos",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "모모스커피 공식 프루티봉봉 블렌드 핫 레시피. 96°C, 원두의 3배씩 다섯 번 30초 간격, 물이 다 빠지면 물 조금 추가.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "모모스커피 추출 가이드ㅣ프루티봉봉 블렌드 홈브루잉 레시피",
+      "url": "https://www.youtube.com/watch?v=NS7yuZgTnTU",
+      "author": "모모스커피 공식 채널 @momoscoffee (2025-10-07, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "momos",
+    "name": "모모스",
+    "beans": [
+      "프루티봉봉",
+      "프루티 봉봉",
+      "fruity bonbon"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 225,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 96,
+    "3": 96,
+    "4": 96
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 45,
+      "style": "bloom",
+      "note": "원문: 붓고 잘 저어 30초 뜸"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 90,
+      "style": "spiral"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 135,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 180,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 225,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 4,
+        "normal": 0,
+        "strong": -4
+      }
+    }
+  },
+  "targetTime_s": 180,
+  "finish": "물이 다 빠지면 뜨거운 물 약 42g 추가 (원문 16g 기준 45g)",
+  "tags": [
+    "로스터",
+    "모모스",
+    "프루티봉봉",
+    "바이패스"
+  ],
+  "notes": "원문: 하리오 V60, 16g/240g, 코만단테 20~24클릭(EK43 9시 방향), 96°C, 48g씩 다섯 번 30초 간격(뜸 포함), 물이 다 빠지면 종료 후 물 45g 추가. 15g으로 0.9375배 축소(45g×5). 추출 시간은 원문에 없어 3:00 기준. 아이스(22g/220g, 100°C)는 얼음 양 표기가 없고 100°C가 범위 밖이라 미채택.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 22,
+      "2": 22,
+      "3": 22,
+      "4": 22
+    },
+    "note": "원문 20~24클릭 중 22"
+  }
+}
