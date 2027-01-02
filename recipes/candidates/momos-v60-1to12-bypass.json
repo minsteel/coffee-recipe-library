@@ -1,0 +1,122 @@
+{
+  "id": "momos-v60-1to12-bypass",
+  "name": "모모스 1:12 진하게 + 물 · 중강배전",
+  "family": "roaster-momos",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "모모스커피의 중·강배전용 1:12 레시피(에스쇼콜라 등). 92°C, 네 번 30초 간격으로 짧게 뽑고 원두량의 4배 물을 더해 농도를 맞춘다.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 00:00 중·강배전 로스팅에 어울리는 1:12 레시피",
+      "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+      "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "momos",
+    "name": "모모스",
+    "beans": [
+      "에스쇼콜라",
+      "에스 쇼콜라",
+      "쇼콜라",
+      "es chocolate",
+      "부산"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    3,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 180,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "3": 92,
+    "4": 92,
+    "5": 92
+  },
+  "grind_um_by_roast": {
+    "3": 850,
+    "4": 850,
+    "5": 850
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 38,
+      "style": "bloom",
+      "note": "원문: 원두가 아주 신선하면 뜸 35~45초"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 75,
+      "style": "center",
+      "note": "원문: 100원 동전 크기로 가운데 위주"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 128,
+      "style": "center",
+      "note": "가운데 위주로 천천히"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 180,
+      "style": "center"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 125,
+  "finish": "추출 후 물 60g 더하기 (원두량×4, 원문 20g 기준 80g). 가볍게는 ×5~6, 진하게는 ×3",
+  "tags": [
+    "로스터",
+    "모모스",
+    "에스쇼콜라",
+    "바이패스",
+    "중강배전"
+  ],
+  "notes": "원문: 하리오 V60, 20g, 800~900µm(커핑 분쇄도), 92°C, 0:00 50g → 0:30 100g → 1:00 170g → 1:30 240g, 2:00~2:10, 이후 물 80g(원두×4) 바이패스. 15g으로 0.75배 축소(38/75/128/180g, 가수 60g). 원두: '시그니처 블렌드 (에스)쇼콜라 그리고 (부)산까지' 적용 가능하다고 안내(자막 일부 누락) → 에스쇼콜라·부산 블렌드로 매칭. 분쇄는 원문 µm(850) 사용, 코만단테 28클릭 환산. 에스쇼콜라·부산 블렌드 공식 영상(QReQqhZ7Z70, jqIbr5ApisM)은 분쇄가 라이브러리 범위 밖이라 보류했던 것을 이 레시피로 대신함.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "3": 28,
+      "4": 28,
+      "5": 28
+    },
+    "note": "원문 800~900µm → 850µm ÷ 30 ≈ 28클릭"
+  }
+}

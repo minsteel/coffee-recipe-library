@@ -1,0 +1,111 @@
+{
+  "id": "clarimento-flat-iced-4pour",
+  "name": "클라리멘토 플랫바텀 아이스 · 40g×4",
+  "family": "roaster-clarimento",
+  "status": "candidate",
+  "version": 1,
+  "mode": "iced",
+  "summary": "클라리멘토 공식 브루잉 가이드의 평바닥 아이스. 서버에 얼음을 먼저 담고 원두량의 약 2.35배씩 네 번 30초 간격, 2:30. 얼음을 저어 녹인 뒤 얼음 조금 넣은 잔에.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 플랫바텀 레시피(아이스)",
+      "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+      "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "clarimento",
+    "name": "클라리멘토",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "ok",
+      "grindClicksDelta": -11,
+      "targetTimeDelta_s": -20
+    },
+    "Kalita101": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 18,
+  "water_g": 169,
+  "ice_g": 95,
+  "temp_c_by_roast": {
+    "1": 92,
+    "2": 92,
+    "3": 92,
+    "4": 92,
+    "5": 92
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 42,
+      "style": "bloom"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 85,
+      "style": "spiral"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 127,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 169,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 150,
+  "finish": "추출 후 서버의 얼음을 저어 녹여 차갑게 한 뒤, 얼음을 조금 담은 잔에 따르기",
+  "tags": [
+    "로스터",
+    "클라리멘토",
+    "평바닥",
+    "아이스"
+  ],
+  "notes": "원문: 오레아 베이비오 + 오리가미 플랫바텀 필터, 원두 17g, 추출수 160g, 서버에 얼음 90g, 40g씩 30초마다 네 번, 총 2:30, 분쇄 800~900µm(옴니 823µm)·자막상 '23'(코만단테 클릭으로 해석 — 핫 30클릭=1063µm와 같은 비율). 18g으로 약 1.06배 확대(물 169g, 얼음 95g). 아이스 구간에는 물 온도가 따로 나오지 않아 같은 영상의 공통 온도 안내(발효도 낮음 92~93°C)와 핫 레시피의 92°C를 사용. 클라리멘토 공식 팁: 레터 카드의 발효도가 높을수록 추출력을 낮추고(물 89~90°C) 발효도가 낮을수록 높인다(92~93°C). 추출수는 정제수+서드웨이브 라이트(5일 숙성) 사용, 같은 시간 안에 들어오는지로 판단.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 23,
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+    },
+    "note": "자막 '23'을 코만단테 클릭으로 해석 (옴니 측정 823µm)"
+  }
+}

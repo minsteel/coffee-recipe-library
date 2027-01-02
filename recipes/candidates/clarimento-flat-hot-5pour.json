@@ -1,0 +1,117 @@
+{
+  "id": "clarimento-flat-hot-5pour",
+  "name": "클라리멘토 플랫바텀 핫 · 50g×5",
+  "family": "roaster-clarimento",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "클라리멘토 공식 브루잉 가이드의 평바닥(오레아 베이비오) 핫 레시피. 92°C, 50g씩 다섯 번 30초 간격, 같은 속도·같은 높이로. 3분 이내.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 04:11 플랫바텀 레시피(핫)",
+      "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+      "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "clarimento",
+    "name": "클라리멘토",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "ok",
+      "grindClicksDelta": -11,
+      "targetTimeDelta_s": -30
+    },
+    "Kalita101": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    }
+  },
+  "roastRange": [
+    1,
+    5
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 92,
+    "2": 92,
+    "3": 92,
+    "4": 92,
+    "5": 92
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 50,
+      "style": "bloom",
+      "note": "원문: 워시드는 시작 전 블로워로 채프를 20초 날려주면 더 선명"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 100,
+      "style": "spiral"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 150,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 200,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 250,
+      "style": "spiral",
+      "note": "원문: 매회 같은 유량·같은 높이로 (붓는 시간도 동일하게)"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempOffset",
+      "tempOffset_c": {
+        "-2": 2,
+        "-1": 1,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 170,
+  "tags": [
+    "로스터",
+    "클라리멘토",
+    "평바닥",
+    "5푸어"
+  ],
+  "notes": "원문: 오레아 베이비오(평바닥) + 오리가미 플랫바텀 필터, 워시드 원두 시연, 코만단테 30클릭(디플루이드 옴니 측정 1063µm), 추출수 250g·약 1:16.6(원두 15g), 92°C, 50g씩 30초마다 다섯 번, 총 3분 이내 — 발효도가 낮을수록 3분에 가깝고 높을수록 빨리 끝남. 축소 없음(원두량은 250g÷16.6으로 확인). 분쇄는 기존 관례대로 클릭 우선(30클릭=900µm). 클라리멘토 공식 팁: 레터 카드의 발효도가 높을수록 추출력을 낮추고(물 89~90°C) 발효도가 낮을수록 높인다(92~93°C). 추출수는 정제수+서드웨이브 라이트(5일 숙성) 사용, 같은 시간 안에 들어오는지로 판단. 2026년 12월 월픽의 솔로(원뿔) 레시피와 드리퍼·푸어 구조가 달라 별도 레시피.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 30,
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+    },
+    "note": "원문 코만단테 30클릭 (옴니 측정 1063µm)"
+  }
+}

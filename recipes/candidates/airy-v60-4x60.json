@@ -1,0 +1,117 @@
+{
+  "id": "airy-v60-4x60",
+  "name": "에어리 V60 60g×4 · 굵게 천천히",
+  "family": "v60-4x60",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "부산 에어리의 기본 핫 레시피. 굵은 분쇄(V60 코만단테 28클릭)·96°C, 60g씩 네 번 30초 간격으로 초당 10g 정도 천천히. 워시드는 3분 남짓.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "에어리 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:00 에어리 핫 브루잉 레시피",
+      "url": "https://www.youtube.com/watch?v=GVPSgSV_OEo",
+      "author": "에어리 (언스페셜티 27년 1월 월픽, 2026-12-31, 공개 자막)"
+    },
+    {
+      "type": "youtube",
+      "title": "막스로스터스의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:49 하리오 핫 브루잉 레시피",
+      "url": "https://www.youtube.com/watch?v=0B1bizD4Y6E",
+      "author": "막스로스터스 (언스페셜티 26년 9월 스몰월픽, 2026-09-17, 공개 자막)"
+    }
+  ],
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 240,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 95,
+    "3": 94,
+    "4": 93
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 60,
+      "style": "bloom"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 120,
+      "style": "spiral",
+      "note": "원문: 초당 10g 정도로 천천히"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 180,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 240,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 170,
+  "tags": [
+    "4푸어",
+    "같은양",
+    "굵은분쇄",
+    "코만단테"
+  ],
+  "notes": "에어리 원문: 모든 원두 15g/240g, 94~96°C(영상은 96°C), 60g씩 네 번 30초 간격, 유속 초당 약 10g, 워시드는 3분 조금 넘고 그 외 2:30 정도(매장 EK 기준 3:30~4:00까지도 OK). 분쇄: 영상 시연 드리퍼(헬로월드 MK)는 코만단테 32클릭, 하리오 V60은 핫 28클릭(아이스 24~26) → A27용으로 28클릭. 막스로스터스(26년 9월 스몰월픽) 하리오 V60 핫도 15g/240g, 93°C, 60g씩 0:00/0:30/1:00/1:30, 코만단테 25~30클릭, 2:00~2:30으로 같은 구조라 출처만 함께 기록 → 배전도가 올라갈수록 96→93°C. 기존 5푸어(호프만·커피화 50g×5)와 달리 60g×4 큰 푸어·굵은 분쇄.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 28,
+      "2": 28,
+      "3": 28,
+      "4": 27
+    },
+    "note": "에어리 V60 핫 28클릭 (막스로스터스 25~30클릭)"
+  }
+}

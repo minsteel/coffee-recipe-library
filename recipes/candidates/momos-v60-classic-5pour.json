@@ -1,0 +1,132 @@
+{
+  "id": "momos-v60-classic-5pour",
+  "name": "모모스 클래식 · 하이엔드(게이샤)",
+  "family": "roaster-momos",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "모모스커피의 하이엔드 커피(게이샤·시드라 등)용 클래식 레시피. 96°C(내추럴은 93~94°C), 45g 뜸 후 30초마다 네 번 나눠 250g, 2:20~2:30.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 14:19 하이엔드 커피에 어울리는 클래식 레시피",
+      "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+      "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "momos",
+    "name": "모모스",
+    "beans": [
+      "게이샤",
+      "geisha",
+      "게샤",
+      "시드라",
+      "sidra",
+      "자바",
+      "수단 루메",
+      "sudan rume"
+    ]
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    3
+  ],
+  "dose_g": 15,
+  "water_g": 250,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 96,
+    "2": 96,
+    "3": 96
+  },
+  "grind_um_by_roast": {
+    "1": 950,
+    "2": 950,
+    "3": 950
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 45,
+      "style": "bloom"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 90,
+      "style": "spiral"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 150,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 220,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 250,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 145,
+  "tags": [
+    "로스터",
+    "모모스",
+    "게이샤",
+    "5푸어"
+  ],
+  "notes": "원문: 하리오 V60, 15g/250g(1:16.6), 워시드 96~97°C·내추럴 93~94°C(나머지 변수는 고정하고 온도만 조절), 900~1000µm(EK 7~8시, 커핑보다 굵게), 0:00 45g → 0:30 90g → 1:00 150g → 1:30 220g → 2:00 250g, 2:20~2:30. 축소 없음. 내추럴 게이샤는 맛 방향 레버로 온도를 낮추거나 93~94°C로 직접 조정. 아이스(18g, 1:13, 800µm)는 얼음 양이 없어 미채택. 분쇄 원문 µm(950) 사용, 코만단테 32클릭 환산.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 32,
+      "2": 32,
+      "3": 32
+    },
+    "note": "원문 900~1000µm → 950µm ÷ 30 ≈ 32클릭"
+  }
+}

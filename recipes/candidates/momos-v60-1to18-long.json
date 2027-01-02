@@ -1,0 +1,128 @@
+{
+  "id": "momos-v60-1to18-long",
+  "name": "모모스 1:18 다섯 번 · 발효·강한 향미용",
+  "family": "roaster-momos",
+  "status": "candidate",
+  "version": 1,
+  "mode": "hot",
+  "summary": "모모스커피의 1:18 레시피. 발효가 들어간 내추럴이나 산미·향미 강도가 높은 커피(케냐 워시드 등)를 굵은 분쇄·94°C·다섯 번 푸어로 편안하게 펼친다.",
+  "sources": [
+    {
+      "type": "youtube",
+      "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 07:41 발효가 많이 된 커피에 어울리는 1:18 레시피",
+      "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+      "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+    }
+  ],
+  "roaster": {
+    "id": "momos",
+    "name": "모모스",
+    "beans": []
+  },
+  "drippers": {
+    "A27": {
+      "fit": "best",
+      "grindClicksDelta": 0,
+      "targetTimeDelta_s": 0
+    },
+    "Kalita101": {
+      "fit": "ok",
+      "grindClicksDelta": 11,
+      "targetTimeDelta_s": 30
+    }
+  },
+  "roastRange": [
+    1,
+    4
+  ],
+  "dose_g": 15,
+  "water_g": 272,
+  "ice_g": 0,
+  "temp_c_by_roast": {
+    "1": 94,
+    "2": 94,
+    "3": 94,
+    "4": 94
+  },
+  "grind_um_by_roast": {
+    "1": 1000,
+    "2": 1000,
+    "3": 1000,
+    "4": 1000
+  },
+  "pours": [
+    {
+      "t_s": 0,
+      "cumulative_g": 47,
+      "style": "bloom"
+    },
+    {
+      "t_s": 30,
+      "cumulative_g": 103,
+      "style": "spiral",
+      "note": "원문: 천천히 원을 그리며"
+    },
+    {
+      "t_s": 60,
+      "cumulative_g": 169,
+      "style": "spiral"
+    },
+    {
+      "t_s": 90,
+      "cumulative_g": 234,
+      "style": "spiral"
+    },
+    {
+      "t_s": 120,
+      "cumulative_g": 272,
+      "style": "spiral"
+    }
+  ],
+  "levers": {
+    "tasteDirection": {
+      "type": "tempAndBloom",
+      "tempOffset_c": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": -1,
+        "2": -2
+      },
+      "bloomExtra_s": {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 5,
+        "2": 10
+      }
+    },
+    "strength": {
+      "type": "grindOffset",
+      "grindClicksDelta": {
+        "light": 3,
+        "normal": 0,
+        "strong": -3
+      }
+    }
+  },
+  "targetTime_s": 140,
+  "tags": [
+    "로스터",
+    "모모스",
+    "1:18",
+    "발효",
+    "굵은분쇄"
+  ],
+  "notes": "원문: 하리오 V60, 16g/290g(1:18), 94°C, 약 1000µm(EK 7시 방향, 굵게), 0:00 50g(30초 뜸) → 0:30 110g → 1:00 180g → 1:30 250g → 2:00 290g, 2:20 종료. 15g으로 0.9375배 축소(47/103/169/234/272g). 추천 대상: 발효 내추럴·향미 강도가 높은 커피, 산미가 부담스러운 케냐 워시드, 갓 볶은 커피(이때 원문은 물 100°C — 라이브러리 범위 밖이라 반영 안 함). 분쇄 원문 µm 사용, 코만단테 33클릭 환산.",
+  "grind_ref": {
+    "grinder": "Comandante C40",
+    "um_per_click": 30,
+    "clicks_by_roast": {
+      "1": 33,
+      "2": 33,
+      "3": 33,
+      "4": 33
+    },
+    "note": "원문 약 1000µm ÷ 30 ≈ 33클릭"
+  }
+}

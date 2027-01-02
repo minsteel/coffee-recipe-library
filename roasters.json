@@ -132,6 +132,11 @@
         {
           "type": "instagram",
           "url": "https://www.instagram.com/clarimento/"
+        },
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/@CLARIMENTO",
+          "title": "공식 유튜브 (브루잉 레시피 가이드·원두 라인업 영상)"
         }
       ]
     },

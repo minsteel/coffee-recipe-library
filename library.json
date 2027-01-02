@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T14:15:56+00:00",
+  "generatedAt": "2027-01-02T05:26:11+00:00",
   "equipment": {
     "drippers": {
       "A27": {
@@ -159,6 +159,11 @@
         {
           "type": "instagram",
           "url": "https://www.instagram.com/clarimento/"
+        },
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/@CLARIMENTO",
+          "title": "공식 유튜브 (브루잉 레시피 가이드·원두 라인업 영상)"
         }
       ]
     },
@@ -769,6 +774,129 @@
       }
     },
     {
+      "id": "airy-v60-4x60",
+      "name": "에어리 V60 60g×4 · 굵게 천천히",
+      "family": "v60-4x60",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "부산 에어리의 기본 핫 레시피. 굵은 분쇄(V60 코만단테 28클릭)·96°C, 60g씩 네 번 30초 간격으로 초당 10g 정도 천천히. 워시드는 3분 남짓.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "에어리 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:00 에어리 핫 브루잉 레시피",
+          "url": "https://www.youtube.com/watch?v=GVPSgSV_OEo",
+          "author": "에어리 (언스페셜티 27년 1월 월픽, 2026-12-31, 공개 자막)"
+        },
+        {
+          "type": "youtube",
+          "title": "막스로스터스의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 00:49 하리오 핫 브루잉 레시피",
+          "url": "https://www.youtube.com/watch?v=0B1bizD4Y6E",
+          "author": "막스로스터스 (언스페셜티 26년 9월 스몰월픽, 2026-09-17, 공개 자막)"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        4
+      ],
+      "dose_g": 15,
+      "water_g": 240,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 96,
+        "2": 95,
+        "3": 94,
+        "4": 93
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 60,
+          "style": "bloom"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 120,
+          "style": "spiral",
+          "note": "원문: 초당 10g 정도로 천천히"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 180,
+          "style": "spiral"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 240,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 170,
+      "tags": [
+        "4푸어",
+        "같은양",
+        "굵은분쇄",
+        "코만단테"
+      ],
+      "notes": "에어리 원문: 모든 원두 15g/240g, 94~96°C(영상은 96°C), 60g씩 네 번 30초 간격, 유속 초당 약 10g, 워시드는 3분 조금 넘고 그 외 2:30 정도(매장 EK 기준 3:30~4:00까지도 OK). 분쇄: 영상 시연 드리퍼(헬로월드 MK)는 코만단테 32클릭, 하리오 V60은 핫 28클릭(아이스 24~26) → A27용으로 28클릭. 막스로스터스(26년 9월 스몰월픽) 하리오 V60 핫도 15g/240g, 93°C, 60g씩 0:00/0:30/1:00/1:30, 코만단테 25~30클릭, 2:00~2:30으로 같은 구조라 출처만 함께 기록 → 배전도가 올라갈수록 96→93°C. 기존 5푸어(호프만·커피화 50g×5)와 달리 60g×4 큰 푸어·굵은 분쇄.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 28,
+          "2": 28,
+          "3": 28,
+          "4": 27
+        },
+        "note": "에어리 V60 핫 28클릭 (막스로스터스 25~30클릭)"
+      },
+      "grind_um_by_roast": {
+        "1": 840,
+        "2": 840,
+        "3": 840,
+        "4": 810
+      }
+    },
+    {
       "id": "biroso-origami-hot-2025",
       "name": "비로소 오리가미 3푸어 (25년 5월)",
       "family": "roaster-biroso",
@@ -989,6 +1117,248 @@
         "2": 630,
         "3": 630,
         "4": 630
+      }
+    },
+    {
+      "id": "clarimento-flat-hot-5pour",
+      "name": "클라리멘토 플랫바텀 핫 · 50g×5",
+      "family": "roaster-clarimento",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "클라리멘토 공식 브루잉 가이드의 평바닥(오레아 베이비오) 핫 레시피. 92°C, 50g씩 다섯 번 30초 간격, 같은 속도·같은 높이로. 3분 이내.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 04:11 플랫바텀 레시피(핫)",
+          "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+          "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
+        }
+      ],
+      "roaster": {
+        "id": "clarimento",
+        "name": "클라리멘토",
+        "beans": []
+      },
+      "drippers": {
+        "A27": {
+          "fit": "ok",
+          "grindClicksDelta": -11,
+          "targetTimeDelta_s": -30
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        1,
+        5
+      ],
+      "dose_g": 15,
+      "water_g": 250,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 92,
+        "2": 92,
+        "3": 92,
+        "4": 92,
+        "5": 92
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 50,
+          "style": "bloom",
+          "note": "원문: 워시드는 시작 전 블로워로 채프를 20초 날려주면 더 선명"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 100,
+          "style": "spiral"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 150,
+          "style": "spiral"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 200,
+          "style": "spiral"
+        },
+        {
+          "t_s": 120,
+          "cumulative_g": 250,
+          "style": "spiral",
+          "note": "원문: 매회 같은 유량·같은 높이로 (붓는 시간도 동일하게)"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 170,
+      "tags": [
+        "로스터",
+        "클라리멘토",
+        "평바닥",
+        "5푸어"
+      ],
+      "notes": "원문: 오레아 베이비오(평바닥) + 오리가미 플랫바텀 필터, 워시드 원두 시연, 코만단테 30클릭(디플루이드 옴니 측정 1063µm), 추출수 250g·약 1:16.6(원두 15g), 92°C, 50g씩 30초마다 다섯 번, 총 3분 이내 — 발효도가 낮을수록 3분에 가깝고 높을수록 빨리 끝남. 축소 없음(원두량은 250g÷16.6으로 확인). 분쇄는 기존 관례대로 클릭 우선(30클릭=900µm). 클라리멘토 공식 팁: 레터 카드의 발효도가 높을수록 추출력을 낮추고(물 89~90°C) 발효도가 낮을수록 높인다(92~93°C). 추출수는 정제수+서드웨이브 라이트(5일 숙성) 사용, 같은 시간 안에 들어오는지로 판단. 2026년 12월 월픽의 솔로(원뿔) 레시피와 드리퍼·푸어 구조가 달라 별도 레시피.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 30,
+          "2": 30,
+          "3": 30,
+          "4": 30,
+          "5": 30
+        },
+        "note": "원문 코만단테 30클릭 (옴니 측정 1063µm)"
+      },
+      "grind_um_by_roast": {
+        "1": 900,
+        "2": 900,
+        "3": 900,
+        "4": 900,
+        "5": 900
+      }
+    },
+    {
+      "id": "clarimento-flat-iced-4pour",
+      "name": "클라리멘토 플랫바텀 아이스 · 40g×4",
+      "family": "roaster-clarimento",
+      "status": "candidate",
+      "version": 1,
+      "mode": "iced",
+      "summary": "클라리멘토 공식 브루잉 가이드의 평바닥 아이스. 서버에 얼음을 먼저 담고 원두량의 약 2.35배씩 네 번 30초 간격, 2:30. 얼음을 저어 녹인 뒤 얼음 조금 넣은 잔에.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 플랫바텀 레시피(아이스)",
+          "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+          "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
+        }
+      ],
+      "roaster": {
+        "id": "clarimento",
+        "name": "클라리멘토",
+        "beans": []
+      },
+      "drippers": {
+        "A27": {
+          "fit": "ok",
+          "grindClicksDelta": -11,
+          "targetTimeDelta_s": -20
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        1,
+        5
+      ],
+      "dose_g": 18,
+      "water_g": 169,
+      "ice_g": 95,
+      "temp_c_by_roast": {
+        "1": 92,
+        "2": 92,
+        "3": 92,
+        "4": 92,
+        "5": 92
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 42,
+          "style": "bloom"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 85,
+          "style": "spiral"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 127,
+          "style": "spiral"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 169,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 150,
+      "finish": "추출 후 서버의 얼음을 저어 녹여 차갑게 한 뒤, 얼음을 조금 담은 잔에 따르기",
+      "tags": [
+        "로스터",
+        "클라리멘토",
+        "평바닥",
+        "아이스"
+      ],
+      "notes": "원문: 오레아 베이비오 + 오리가미 플랫바텀 필터, 원두 17g, 추출수 160g, 서버에 얼음 90g, 40g씩 30초마다 네 번, 총 2:30, 분쇄 800~900µm(옴니 823µm)·자막상 '23'(코만단테 클릭으로 해석 — 핫 30클릭=1063µm와 같은 비율). 18g으로 약 1.06배 확대(물 169g, 얼음 95g). 아이스 구간에는 물 온도가 따로 나오지 않아 같은 영상의 공통 온도 안내(발효도 낮음 92~93°C)와 핫 레시피의 92°C를 사용. 클라리멘토 공식 팁: 레터 카드의 발효도가 높을수록 추출력을 낮추고(물 89~90°C) 발효도가 낮을수록 높인다(92~93°C). 추출수는 정제수+서드웨이브 라이트(5일 숙성) 사용, 같은 시간 안에 들어오는지로 판단.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 23,
+          "2": 23,
+          "3": 23,
+          "4": 23,
+          "5": 23
+        },
+        "note": "자막 '23'을 코만단테 클릭으로 해석 (옴니 측정 823µm)"
+      },
+      "grind_um_by_roast": {
+        "1": 690,
+        "2": 690,
+        "3": 690,
+        "4": 690,
+        "5": 690
       }
     },
     {
@@ -1498,6 +1868,12 @@
           "title": "클라리멘토의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 07:14 하리오 V60 핫 브루잉",
           "url": "https://www.youtube.com/watch?v=7JdfsFXH5fM",
           "author": "클라리멘토 바리스타 문정우 (언스페셜티 26년 12월 월픽, 2026-11-30, 공개 자막)"
+        },
+        {
+          "type": "youtube",
+          "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 07:53 콘필터 레시피(핫)",
+          "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+          "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
         }
       ],
       "roaster": {
@@ -1589,7 +1965,7 @@
         "블룸",
         "굵은분쇄"
       ],
-      "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 16g/240g(1:15), 950~1000µm, 0:00 40g → 0:45 +100g(140) → 1:30 +100g(240), 1:40 푸어 종료, 총 2:30 내외, 아웃 200~210g. 15g으로 0.9375배 축소(38/131/225g).",
+      "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 16g/240g(1:15), 950~1000µm, 0:00 40g → 0:45 +100g(140) → 1:30 +100g(240), 1:40 푸어 종료, 총 2:30 내외, 아웃 200~210g. 15g으로 0.9375배 축소(38/131/225g). 공식 채널 브루잉 가이드(2025-12, 오리가미 에어+콘 필터, 허니 원두)도 16g/240g, 0:00 40g(4초) → 0:40 +100g → 1:20 +100g(10초), 2:30으로 같은 구조(물 90°C, 코만단테 30클릭·옴니 1063µm)라 출처만 추가.",
       "grind_ref": {
         "grinder": "Comandante C40",
         "um_per_click": 30,
@@ -1861,6 +2237,12 @@
           "title": "클라리멘토의 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 09:29 하리오 V60 아이스 브루잉",
           "url": "https://www.youtube.com/watch?v=7JdfsFXH5fM",
           "author": "클라리멘토 바리스타 문정우 (언스페셜티 26년 12월 월픽, 2026-11-30, 공개 자막)"
+        },
+        {
+          "type": "youtube",
+          "title": "클라리멘토 브루잉 레시피 가이드 (플랫 바텀, 콘) clarimento brewing recipe guide — 콘필터 레시피(아이스)",
+          "url": "https://www.youtube.com/watch?v=e86a5rCiAQE",
+          "author": "클라리멘토 공식 채널 @CLARIMENTO, 총괄 디렉터 조영현 (2025-12-14, 공개 자막)"
         }
       ],
       "roaster": {
@@ -1958,7 +2340,7 @@
         "쥬시",
         "이그조틱"
       ],
-      "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 18g, 850~950µm, 얼음 100g, 뜨거운 물 150g: 0:00 40g → 0:40 +40g(80) → 1:20 +40g(120) → 2:00 +30g(150), 2:03 푸어 종료, 총 2:20 내외, 아웃(얼음 포함) 200~210g. 축소 없음.",
+      "notes": "클라리멘토 공통: 물 93°C, 유량 초당 10g(50g이면 5초), 타이머는 첫 물 붓는 순간 시작, 푸어 간격은 붓기 시작한 시점 기준. 클라리멘토는 원두를 네 가지 톤(코지·블룸·쥬시·이그조틱)으로 판매하고 톤에 따라 레시피를 고름 → 원두 이름의 톤 단어로 매칭. 원문: 18g, 850~950µm, 얼음 100g, 뜨거운 물 150g: 0:00 40g → 0:40 +40g(80) → 1:20 +40g(120) → 2:00 +30g(150), 2:03 푸어 종료, 총 2:20 내외, 아웃(얼음 포함) 200~210g. 축소 없음. 공식 채널 브루잉 가이드(2025-12, 오리가미 에어+콘 필터)도 18g/150g, 서버 얼음 90g, 40 → 0:40 +40 → 1:20 +40 → 물이 다 빠지면 +30g, 총 2:00으로 같은 구조(옴니 800~900µm)라 출처만 추가.",
       "grind_ref": {
         "grinder": "Comandante C40",
         "um_per_click": 30,
@@ -2819,6 +3201,388 @@
         "2": 660,
         "3": 690,
         "4": 720
+      }
+    },
+    {
+      "id": "momos-v60-1to12-bypass",
+      "name": "모모스 1:12 진하게 + 물 · 중강배전",
+      "family": "roaster-momos",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "모모스커피의 중·강배전용 1:12 레시피(에스쇼콜라 등). 92°C, 네 번 30초 간격으로 짧게 뽑고 원두량의 4배 물을 더해 농도를 맞춘다.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 00:00 중·강배전 로스팅에 어울리는 1:12 레시피",
+          "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+          "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+        }
+      ],
+      "roaster": {
+        "id": "momos",
+        "name": "모모스",
+        "beans": [
+          "에스쇼콜라",
+          "에스 쇼콜라",
+          "쇼콜라",
+          "es chocolate",
+          "부산"
+        ]
+      },
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        3,
+        5
+      ],
+      "dose_g": 15,
+      "water_g": 180,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "3": 92,
+        "4": 92,
+        "5": 92
+      },
+      "grind_um_by_roast": {
+        "3": 850,
+        "4": 850,
+        "5": 850
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 38,
+          "style": "bloom",
+          "note": "원문: 원두가 아주 신선하면 뜸 35~45초"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 75,
+          "style": "center",
+          "note": "원문: 100원 동전 크기로 가운데 위주"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 128,
+          "style": "center",
+          "note": "가운데 위주로 천천히"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 180,
+          "style": "center"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 125,
+      "finish": "추출 후 물 60g 더하기 (원두량×4, 원문 20g 기준 80g). 가볍게는 ×5~6, 진하게는 ×3",
+      "tags": [
+        "로스터",
+        "모모스",
+        "에스쇼콜라",
+        "바이패스",
+        "중강배전"
+      ],
+      "notes": "원문: 하리오 V60, 20g, 800~900µm(커핑 분쇄도), 92°C, 0:00 50g → 0:30 100g → 1:00 170g → 1:30 240g, 2:00~2:10, 이후 물 80g(원두×4) 바이패스. 15g으로 0.75배 축소(38/75/128/180g, 가수 60g). 원두: '시그니처 블렌드 (에스)쇼콜라 그리고 (부)산까지' 적용 가능하다고 안내(자막 일부 누락) → 에스쇼콜라·부산 블렌드로 매칭. 분쇄는 원문 µm(850) 사용, 코만단테 28클릭 환산. 에스쇼콜라·부산 블렌드 공식 영상(QReQqhZ7Z70, jqIbr5ApisM)은 분쇄가 라이브러리 범위 밖이라 보류했던 것을 이 레시피로 대신함.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "3": 28,
+          "4": 28,
+          "5": 28
+        },
+        "note": "원문 800~900µm → 850µm ÷ 30 ≈ 28클릭"
+      }
+    },
+    {
+      "id": "momos-v60-1to18-long",
+      "name": "모모스 1:18 다섯 번 · 발효·강한 향미용",
+      "family": "roaster-momos",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "모모스커피의 1:18 레시피. 발효가 들어간 내추럴이나 산미·향미 강도가 높은 커피(케냐 워시드 등)를 굵은 분쇄·94°C·다섯 번 푸어로 편안하게 펼친다.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 07:41 발효가 많이 된 커피에 어울리는 1:18 레시피",
+          "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+          "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+        }
+      ],
+      "roaster": {
+        "id": "momos",
+        "name": "모모스",
+        "beans": []
+      },
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        4
+      ],
+      "dose_g": 15,
+      "water_g": 272,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 94,
+        "2": 94,
+        "3": 94,
+        "4": 94
+      },
+      "grind_um_by_roast": {
+        "1": 1000,
+        "2": 1000,
+        "3": 1000,
+        "4": 1000
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 47,
+          "style": "bloom"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 103,
+          "style": "spiral",
+          "note": "원문: 천천히 원을 그리며"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 169,
+          "style": "spiral"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 234,
+          "style": "spiral"
+        },
+        {
+          "t_s": 120,
+          "cumulative_g": 272,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 140,
+      "tags": [
+        "로스터",
+        "모모스",
+        "1:18",
+        "발효",
+        "굵은분쇄"
+      ],
+      "notes": "원문: 하리오 V60, 16g/290g(1:18), 94°C, 약 1000µm(EK 7시 방향, 굵게), 0:00 50g(30초 뜸) → 0:30 110g → 1:00 180g → 1:30 250g → 2:00 290g, 2:20 종료. 15g으로 0.9375배 축소(47/103/169/234/272g). 추천 대상: 발효 내추럴·향미 강도가 높은 커피, 산미가 부담스러운 케냐 워시드, 갓 볶은 커피(이때 원문은 물 100°C — 라이브러리 범위 밖이라 반영 안 함). 분쇄 원문 µm 사용, 코만단테 33클릭 환산.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 33,
+          "2": 33,
+          "3": 33,
+          "4": 33
+        },
+        "note": "원문 약 1000µm ÷ 30 ≈ 33클릭"
+      }
+    },
+    {
+      "id": "momos-v60-classic-5pour",
+      "name": "모모스 클래식 · 하이엔드(게이샤)",
+      "family": "roaster-momos",
+      "status": "candidate",
+      "version": 1,
+      "mode": "hot",
+      "summary": "모모스커피의 하이엔드 커피(게이샤·시드라 등)용 클래식 레시피. 96°C(내추럴은 93~94°C), 45g 뜸 후 30초마다 네 번 나눠 250g, 2:20~2:30.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "모모스커피를 집에서 맛있게 내려 마시는 방법 [레시피 통합본] — 14:19 하이엔드 커피에 어울리는 클래식 레시피",
+          "url": "https://www.youtube.com/watch?v=1YLXgO3yyOU",
+          "author": "모모스커피 바리스타 (언스페셜티 24년 1월 월픽, 2024-01-02, 공개 자막)"
+        }
+      ],
+      "roaster": {
+        "id": "momos",
+        "name": "모모스",
+        "beans": [
+          "게이샤",
+          "geisha",
+          "게샤",
+          "시드라",
+          "sidra",
+          "자바",
+          "수단 루메",
+          "sudan rume"
+        ]
+      },
+      "drippers": {
+        "A27": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        },
+        "Kalita101": {
+          "fit": "ok",
+          "grindClicksDelta": 11,
+          "targetTimeDelta_s": 30
+        }
+      },
+      "roastRange": [
+        1,
+        3
+      ],
+      "dose_g": 15,
+      "water_g": 250,
+      "ice_g": 0,
+      "temp_c_by_roast": {
+        "1": 96,
+        "2": 96,
+        "3": 96
+      },
+      "grind_um_by_roast": {
+        "1": 950,
+        "2": 950,
+        "3": 950
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 45,
+          "style": "bloom"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 90,
+          "style": "spiral"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 150,
+          "style": "spiral"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 220,
+          "style": "spiral"
+        },
+        {
+          "t_s": 120,
+          "cumulative_g": 250,
+          "style": "spiral"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempAndBloom",
+          "tempOffset_c": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          },
+          "bloomExtra_s": {
+            "-2": 0,
+            "-1": 0,
+            "0": 0,
+            "1": 5,
+            "2": 10
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 3,
+            "normal": 0,
+            "strong": -3
+          }
+        }
+      },
+      "targetTime_s": 145,
+      "tags": [
+        "로스터",
+        "모모스",
+        "게이샤",
+        "5푸어"
+      ],
+      "notes": "원문: 하리오 V60, 15g/250g(1:16.6), 워시드 96~97°C·내추럴 93~94°C(나머지 변수는 고정하고 온도만 조절), 900~1000µm(EK 7~8시, 커핑보다 굵게), 0:00 45g → 0:30 90g → 1:00 150g → 1:30 220g → 2:00 250g, 2:20~2:30. 축소 없음. 내추럴 게이샤는 맛 방향 레버로 온도를 낮추거나 93~94°C로 직접 조정. 아이스(18g, 1:13, 800µm)는 얼음 양이 없어 미채택. 분쇄 원문 µm(950) 사용, 코만단테 32클릭 환산.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 32,
+          "2": 32,
+          "3": 32
+        },
+        "note": "원문 900~1000µm → 950µm ÷ 30 ≈ 32클릭"
       }
     },
     {
@@ -3762,6 +4526,115 @@
         "1": 780,
         "2": 780,
         "3": 780
+      }
+    },
+    {
+      "id": "steamers-orea-kalita-iced",
+      "name": "스티머스 평바닥 아이스 · 웨이브 필터",
+      "family": "flat-iced-4pour",
+      "status": "candidate",
+      "version": 1,
+      "mode": "iced",
+      "summary": "스티머스 커피의 오레아 V4(평바닥)+칼리타 웨이브 필터 아이스. 가는 분쇄(코만단테 15~18클릭)·92°C, 30/60/50/30g을 30초 간격, 2:00.",
+      "sources": [
+        {
+          "type": "youtube",
+          "title": "스티머스 커피를 집에서 맛있게 먹는 방법 [레시피 통합본] — 23:23 오레아 드리퍼 아이스 브루잉 레시피",
+          "url": "https://www.youtube.com/watch?v=Dqv8CQQHk2I",
+          "author": "스티머스 커피 김성협 (언스페셜티 26년 12월 스몰월픽, 2026-12-17, 공개 자막)"
+        }
+      ],
+      "drippers": {
+        "A27": {
+          "fit": "ok",
+          "grindClicksDelta": -11,
+          "targetTimeDelta_s": -20
+        },
+        "Kalita101": {
+          "fit": "best",
+          "grindClicksDelta": 0,
+          "targetTimeDelta_s": 0
+        }
+      },
+      "roastRange": [
+        1,
+        3
+      ],
+      "dose_g": 18,
+      "water_g": 170,
+      "ice_g": 75,
+      "temp_c_by_roast": {
+        "1": 92,
+        "2": 92,
+        "3": 92
+      },
+      "pours": [
+        {
+          "t_s": 0,
+          "cumulative_g": 30,
+          "style": "bloom",
+          "note": "원문: 웨이브 필터 주름이 펴지지 않게 가운데 중심으로"
+        },
+        {
+          "t_s": 30,
+          "cumulative_g": 90,
+          "style": "center"
+        },
+        {
+          "t_s": 60,
+          "cumulative_g": 140,
+          "style": "center"
+        },
+        {
+          "t_s": 90,
+          "cumulative_g": 170,
+          "style": "center",
+          "note": "원문: 천천히"
+        }
+      ],
+      "levers": {
+        "tasteDirection": {
+          "type": "tempOffset",
+          "tempOffset_c": {
+            "-2": 2,
+            "-1": 1,
+            "0": 0,
+            "1": -1,
+            "2": -2
+          }
+        },
+        "strength": {
+          "type": "grindOffset",
+          "grindClicksDelta": {
+            "light": 2,
+            "normal": 0,
+            "strong": -2
+          }
+        }
+      },
+      "targetTime_s": 120,
+      "finish": "잘 저은 뒤 서버의 얼음은 빼고 얼음을 가득 담은 잔에 붓기",
+      "tags": [
+        "아이스",
+        "평바닥",
+        "칼리타",
+        "코만단테"
+      ],
+      "notes": "원문: 오레아 V4(오픈 바텀 모듈, 베이비오 01과 호환) + 칼리타 웨이브 필터, 원두 18g, 물 30/60/50/30g(누적 170g) 30초 간격, 92°C, EK43 10.5~11·언스페셜티 가이드 920~970µm·코만단테 C40 15~18클릭, 서버에 얼음 70~80g, 총 2:00(±10초 넘으면 분쇄 조정). 평창수:딥스 골드 8:2 물. 축소 없음(얼음 75g). 라이브러리 첫 평바닥(Kalita101) 아이스. 분쇄는 코만단테 클릭 우선(배전 1→3: 16/17/18클릭). 같은 영상의 오레아 핫(18g, 50g×4+가수)은 물 온도가 없어 미채택.",
+      "grind_ref": {
+        "grinder": "Comandante C40",
+        "um_per_click": 30,
+        "clicks_by_roast": {
+          "1": 16,
+          "2": 17,
+          "3": 18
+        },
+        "note": "원문 코만단테 15~18클릭"
+      },
+      "grind_um_by_roast": {
+        "1": 480,
+        "2": 510,
+        "3": 540
       }
     },
     {
